@@ -85,6 +85,30 @@ main #files small { color: var(--awai-muted); margin: 0; }
 main .actions { gap: .5rem; flex-direction: row; align-items: center; }
 main details { margin-block-start: 1rem; color: var(--awai-muted); }
 #edit, #evict-confirm { padding: 1.25rem; background: var(--awai-surface); color: var(--awai-text); border-color: var(--awai-border); }
+#edit .dialog-actions, #evict-confirm .dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+#evict-confirm .dialog-actions { margin-block-start: 16px; }
+#edit .dialog-actions button, #evict-confirm .dialog-actions button {
+  min-height: 48px;
+}
+#edit button.secondary:not(:disabled), #evict-confirm button.secondary:not(:disabled) {
+  background: var(--awai-background, #ffffff);
+  color: var(--awai-text, #182332);
+  border: 1px solid var(--awai-muted, #485c74);
+}
+#edit button:focus-visible, #evict-confirm button:focus-visible {
+  outline: 3px solid var(--awai-primary, #1e50a2);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  #edit button.secondary:not(:disabled):hover, #evict-confirm button.secondary:not(:disabled):hover {
+    background: var(--awai-container, #e1eaff);
+  }
+}
 @media (hover: hover) { main #files button.awai-button:hover { background: var(--awai-container); } }
 
 .drive-account { margin-block: 1rem; overflow-wrap: anywhere; }
