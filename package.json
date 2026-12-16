@@ -1,0 +1,46 @@
+{
+  "name": "@awai/hozon-drive",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.17.1",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build:osdk": "pnpm --dir osdk install --frozen-lockfile && pnpm --dir osdk run build-sdk",
+    "build": "pnpm run build:osdk && node scripts/build.mts",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "pnpm run build:osdk && vitest run",
+    "test:osdk": "pnpm --dir osdk run check",
+    "test": "pnpm run typecheck && pnpm run test:unit",
+    "build:android": "pnpm run build:vault && pnpm run build && pnpm --dir tauri exec tauri android build --apk --target x86_64 --target aarch64",
+    "build:vault": "pnpm --dir tauri run build",
+    "ci": "node scripts/ci.mts"
+  },
+  "dependencies": {
+    "@osdk/api": "2.101.0",
+    "@osdk/client": "2.101.0",
+    "@osdk/react": "2.101.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "24.13.2",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "happy-dom": "^20.0.0",
+    "typescript": "5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "awai": {
+    "appId": "network.awai.hozon",
+    "dist": "tauri/dist"
+  }
+}

@@ -1,0 +1,53 @@
+/* Screen layout on the Awai UI tokens (--awai-*); no colours of its own.
+   Shared verbatim by app-hozon, app-fairu and app-shashin. */
+html, body { margin: 0; background: var(--awai-background); }
+#root { min-block-size: 100dvh; }
+.app { display: flex; flex-direction: column; min-block-size: 100dvh; padding-block-end: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.app-bar { position: sticky; inset-block-start: 0; z-index: 4; display: flex; align-items: center; gap: 8px; min-block-size: 64px; padding: 8px 12px 8px 20px; background: var(--awai-background); border-block-end: 1px solid var(--awai-border); }
+.app-bar__title { flex: 1; min-inline-size: 0; font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-bar__actions { display: flex; gap: 4px; }
+.app-main { display: flex; flex-direction: column; gap: 16px; padding: 16px 20px; min-inline-size: 0; }
+.icon-button { display: inline-grid; place-items: center; min-inline-size: var(--awai-target); min-block-size: var(--awai-target); border: 0; border-radius: 999px; background: transparent; color: var(--awai-text); font-size: 1.25rem; cursor: pointer; }
+.icon-button:hover { background: var(--awai-surface); }
+.section-title { font-size: 1rem; font-weight: 500; color: var(--awai-muted); margin-block: 8px 0; }
+.row-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-radius: var(--awai-radius-medium); background: var(--awai-surface); overflow: hidden; }
+.row-list > li + li { border-block-start: 1px solid var(--awai-border); }
+.row { display: flex; align-items: center; gap: 12px; min-block-size: 64px; padding: 8px 8px 8px 16px; }
+.row__main { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; background: none; border: 0; padding: 4px 0; text-align: start; color: inherit; font: inherit; cursor: pointer; }
+.row__main:disabled { cursor: default; }
+.row__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row__meta { font-size: .875rem; color: var(--awai-muted); overflow-wrap: anywhere; }
+.row__icon { inline-size: 40px; block-size: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--awai-container); color: var(--awai-primary); flex-shrink: 0; font-size: 1.125rem; }
+.row__actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-block-size: 40px; padding: 6px 16px; border-radius: 12px; border: 1px solid var(--awai-border); background: var(--awai-background); color: var(--awai-text); cursor: pointer; font-size: .875rem; }
+.chip[aria-pressed=true] { background: var(--awai-container); border-color: var(--awai-primary); color: var(--awai-primary); font-weight: 600; }
+.small-button { min-block-size: 40px; padding: 6px 14px; border-radius: 999px; border: 0; background: var(--awai-container); color: var(--awai-primary); font-size: .8125rem; cursor: pointer; }
+.small-button[data-destructive=true] { background: var(--awai-errorContainer); color: var(--awai-error); }
+.small-button:disabled { opacity: .5; cursor: default; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.meter { inline-size: 100%; block-size: 10px; accent-color: var(--awai-primary); }
+.row--flush { padding: 0; }
+.section-stack { display: flex; flex-direction: column; gap: 12px; }
+.empty { padding: 24px 8px; text-align: center; }
+.detail-list { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
+.detail-list dt { color: var(--awai-muted); font-size: .875rem; }
+.detail-list dd { margin: 0; overflow-wrap: anywhere; }
+.scrim { position: fixed; inset: 0; z-index: 20; display: grid; place-items: end center; background: rgb(0 0 0 / .4); padding: 12px; }
+@media (min-width: 40rem) { .scrim { place-items: center; } }
+.dialog { inline-size: min(560px, 100%); max-block-size: calc(100dvh - 24px); overflow: auto; display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: var(--awai-radius-large); background: var(--awai-background); color: var(--awai-text); }
+.dialog__body { display: flex; flex-direction: column; gap: 12px; }
+.dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.consent-reasons { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 4px; }
+.consent-check { padding: 8px 12px; border-radius: 12px; background: var(--awai-surface); }
+.app-notices { position: fixed; z-index: 30; inset-inline: 12px; inset-block-end: calc(96px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.app-notice { margin: 0 auto; max-inline-size: 560px; padding: 12px 16px; border-radius: 12px; background: var(--awai-text); color: var(--awai-background); font-size: .875rem; pointer-events: auto; }
+.app-notice--error { background: var(--awai-errorContainer); color: var(--awai-error); border: 1px solid var(--awai-error); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px; }
+.tile { position: relative; aspect-ratio: 1; border: 0; padding: 0; border-radius: 8px; overflow: hidden; cursor: pointer; display: grid; place-items: center; color: #fff; font-size: .75rem; }
+.tile__badge { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; font-size: 1rem; text-shadow: 0 0 3px rgb(0 0 0 / .6); }
+.tile__label { position: absolute; inset-inline: 0; inset-block-end: 0; padding: 4px 6px; background: linear-gradient(transparent, rgb(0 0 0 / .55)); text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile[aria-pressed=true] { outline: 3px solid var(--awai-primary); outline-offset: -3px; }
+.banner { padding: 12px 16px; border-radius: 12px; background: var(--awai-container); color: var(--awai-onContainer); font-size: .875rem; }
+.banner--error { background: var(--awai-errorContainer); color: var(--awai-error); }
+.visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

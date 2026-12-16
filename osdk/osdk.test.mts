@@ -16,7 +16,8 @@ import {
 } from "./constants.mts";
 import { QUERIES } from "./domain.mts";
 import { FIXTURE_STEPS } from "./fixtures.mts";
-import { computeValidationDigest, createDomainOsdkRuntime, getSchemaSummary } from "./runtime.mts";
+import { computeValidationDigest, createDomainOsdkRuntime } from "./runtime.mts";
+import { getSchemaSummary } from "./schema-summary.mts";
 
 const osdkDir = import.meta.dirname;
 const readJson = (name: string) => JSON.parse(readFileSync(join(osdkDir, name), "utf8"));

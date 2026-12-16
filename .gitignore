@@ -1,0 +1,5 @@
+
+# Awai Drive OSDK UI (React + @osdk/react)
+/node_modules/
+.agent-output/
+/tauri/src-tauri/gen/android/.kotlin/

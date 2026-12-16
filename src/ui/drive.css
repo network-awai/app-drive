@@ -1,0 +1,15 @@
+/* Drive-only parts on top of app.css; Awai UI tokens only. */
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.small-button--danger { color: var(--awai-error); }
+.choice { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.choice legend { font-size: .875rem; font-weight: 500; margin-block-end: 4px; }
+.choice label { display: flex; align-items: center; gap: 8px; min-block-size: 48px; }
+.detail { display: flex; gap: 12px; align-items: flex-start; }
+.detail__icon { font-size: 2.5rem; line-height: 1; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+.facts dt { color: var(--awai-muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.link-button { background: none; border: 0; padding: 0; color: var(--awai-primary); text-decoration: underline; font: inherit; cursor: pointer; min-block-size: 24px; }
+.comment__body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-form { display: flex; flex-direction: column; gap: 8px; margin-block-start: 8px; }
+.banner .awai-button { align-self: flex-start; text-decoration: none; }

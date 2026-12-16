@@ -2,10 +2,8 @@
 // generated SDK's object types, with declarative action rules (rules.mts),
 // domain guards and the KOTOBA-164 consent gate. Shared verbatim by
 // app-hozon, app-fairu and app-shashin; domain data comes from constants.mts
-// and domain.mts.
-import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+// and domain.mts. It has no Node-only imports, so the app's WebView runs the
+// same runtime on the device (schema-summary.mts holds the file-system part).
 import { createClient, type Client } from "@osdk/client";
 import { checkConsent, evaluateConsentScope, type ConsentScope } from "./consent.mts";
 import {
@@ -25,8 +23,8 @@ import { ACTION_GUARDS, QUERIES } from "./domain.mts";
 import { checkQueryParams } from "./query-types.mts";
 import { ENVELOPE_PARAMS, type ActionRule, type GuardContext, type Scalar, type StoredRecord } from "./rules.mts";
 import { $Actions, $Interfaces, $Objects, $Queries, $ontologyRid } from "./sdk/dist/index.js";
+import { sha256Hex } from "./sha256.mts";
 
-const osdkDir = import.meta.dirname;
 const SECRET_PATTERNS = [
   /\bsk-[A-Za-z0-9_-]{16,}\b/,
   /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,}\b/,
@@ -80,7 +78,7 @@ export function computeValidationDigest(payload: Record<string, unknown>): strin
   for (const k of Object.keys(payload).sort()) {
     if (k !== "validationDigest" && k !== "executionMode") sorted[k] = payload[k];
   }
-  return createHash("sha256").update(JSON.stringify(sorted)).digest("hex");
+  return sha256Hex(JSON.stringify(sorted));
 }
 
 export function assertGreenCrossSafe(params: Record<string, unknown>): void {
@@ -139,6 +137,11 @@ function checkRule(rule: ActionRule, params: Record<string, unknown>, existing: 
 export interface RuntimeOptions {
   /** Clock for receipts and stamped fields; defaults to the wall clock. */
   readonly now?: () => string;
+  /**
+   * Records saved by a previous `exportRecords()` (on-device persistence).
+   * Unknown object types and records without their primary key are skipped.
+   */
+  readonly initialRecords?: Readonly<Record<string, readonly StoredRecord[]>>;
 }
 
 export function createDomainOsdkRuntime(options: RuntimeOptions = {}) {
@@ -146,6 +149,15 @@ export function createDomainOsdkRuntime(options: RuntimeOptions = {}) {
   const stores = new Map<string, Map<string, StoredRecord>>();
   for (const objectType of Object.keys(OBJECT_TYPE_PRIMARY_KEYS)) {
     stores.set(objectType, new Map());
+  }
+  for (const [objectType, records] of Object.entries(options.initialRecords ?? {})) {
+    const store = stores.get(objectType);
+    const pkField = (OBJECT_TYPE_PRIMARY_KEYS as Readonly<Record<string, string>>)[objectType];
+    if (!store || !pkField) continue;
+    for (const record of records) {
+      const pk = record[pkField];
+      if (typeof pk === "string" && pk) store.set(pk, { ...record, __apiName: objectType, __primaryKey: pk });
+    }
   }
   const receipts: ActionReceipt[] = [];
 
@@ -320,54 +332,10 @@ export function createDomainOsdkRuntime(options: RuntimeOptions = {}) {
     listObjects: list,
     getObject: get,
     getReceipts: () => [...receipts],
+    /** Plain copy of every stored record, keyed by object type, for on-device persistence. */
+    exportRecords: (): Record<string, StoredRecord[]> =>
+      Object.fromEntries(Array.from(stores, ([objectType, store]) => [objectType, Array.from(store.values(), (r) => ({ ...r }))])),
   };
 }
 
 export type DomainOsdkRuntime = ReturnType<typeof createDomainOsdkRuntime>;
-
-interface OntologyJson {
-  ontology?: {
-    objectTypes?: Record<string, unknown>;
-    actionTypes?: Record<string, unknown>;
-    linkTypes?: Record<string, unknown>;
-    interfaceTypes?: Record<string, unknown>;
-  };
-  importedOntology?: {
-    objectTypes?: Record<string, unknown>;
-    interfaceTypes?: Record<string, unknown>;
-  };
-}
-
-export function getSchemaSummary() {
-  const raw = JSON.parse(readFileSync(join(osdkDir, "ontology.json"), "utf8")) as OntologyJson;
-  const meta = JSON.parse(readFileSync(join(osdkDir, "repo-meta.ontology.json"), "utf8")) as OntologyJson;
-  const ont = raw.ontology ?? {};
-  const imp = raw.importedOntology ?? {};
-  const linkEntries = Object.values(ont.linkTypes ?? {}) as Array<{
-    linkType?: { definition?: { oneToMany?: { objectTypeRidOneSide?: string; objectTypeRidManySide?: string } } };
-  }>;
-  const importedNames = new Set(Object.keys(imp.objectTypes ?? {}));
-  const crossLinks = linkEntries
-    .map((entry) => entry?.linkType?.definition?.oneToMany)
-    .filter((otm) => importedNames.has(otm?.objectTypeRidOneSide ?? "") || importedNames.has(otm?.objectTypeRidManySide ?? ""))
-    .map((otm) => otm?.objectTypeRidOneSide ?? "");
-  return {
-    repo: REPO_FULL_NAME,
-    ontologyRid: ONTOLOGY_RID,
-    ontologyNamespace: ONTOLOGY_NAMESPACE,
-    ontologyApiName: ONTOLOGY_API_NAME,
-    objectTypes: Object.keys(ont.objectTypes ?? {}),
-    actionTypes: Object.keys(ont.actionTypes ?? {}),
-    linkTypes: Object.keys(ont.linkTypes ?? {}),
-    queryTypes: QUERIES.map((q) => q.apiName),
-    interfaceTypes: Object.keys(ont.interfaceTypes ?? {}),
-    importedInterfaceTypes: Object.keys(imp.interfaceTypes ?? {}),
-    importedObjectTypes: Object.keys(imp.objectTypes ?? {}),
-    crossOntologyLinks: crossLinks,
-    repoMetaObjectTypes: Object.keys(meta.ontology?.objectTypes ?? {}),
-    kotobaOacPresent: existsSync(join(osdkDir, "ontology.oac.kotoba")),
-    docsManifestPresent: existsSync(join(osdkDir, "docs-manifest.oac.kotoba")),
-    adrs: { greenCross: GREEN_CROSS_ADR, credentialCards: CREDENTIAL_CARDS_ADR },
-    reservedYataversePort: RESERVED_YATAVERSE_PORT,
-  };
-}

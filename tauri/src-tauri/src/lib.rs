@@ -1,9 +1,12 @@
 #[cfg(target_os="android")]
 struct AndroidDrive(tauri::plugin::PluginHandle<tauri::DynRuntime>);
+#[cfg(target_os="android")]
+struct AwaiShell(tauri::plugin::PluginHandle<tauri::DynRuntime>);
+mod shell;
 #[cfg(target_os="macos")]
 mod desktop;
 #[tauri::command]
-fn awai_host_info()->serde_json::Value { serde_json::json!({"schema":"awai.shell.host.v1","driveLocal":cfg!(any(target_os="android",target_os="macos")),"sync":false}) }
+fn awai_host_info()->serde_json::Value { serde_json::json!({"schema":"awai.shell.host.v1","driveLocal":cfg!(any(target_os="android",target_os="macos")),"sync":false,"openObject":cfg!(target_os="android")}) }
 #[cfg(target_os="macos")]
 fn macos_call(local:&desktop::Local, op:&str, request:&serde_json::Value)->Result<serde_json::Value,String>{
  let s=|k:&str|request.get(k).and_then(|v|v.as_str()).map(str::to_owned).ok_or_else(||"invalid-request".to_string());
@@ -34,4 +37,8 @@ pub fn run(){tauri::Builder::default().runtime(tauri_runtime_wry::Wry::default()
  #[cfg(target_os="android")]{use tauri::Manager;let h=_api.register_android_plugin("network.awai.hozon","DrivePlugin")?;_app.manage(AndroidDrive(h));}
  #[cfg(target_os="macos")]{use tauri::Manager;let dir=_app.path().app_data_dir()?.join("drive-local-v1");_app.manage(desktop::Local::new(dir).map_err(|e|std::io::Error::other(e))?);}
  Ok(())}).build())
- .invoke_handler(tauri::generate_handler![awai_host_info,drive_call]).run(tauri::generate_context!()).expect("Drive initialization failed");}
+ // Awai Shell host: the allowlisted OPEN_OBJECT intent between Awai apps (see shell.rs).
+ .plugin(tauri::plugin::Builder::<tauri::DynRuntime,()>::new("awai-shell").setup(|_app,_api|{
+ #[cfg(target_os="android")]{use tauri::Manager;let h=_api.register_android_plugin("network.awai.shell","AwaiShellPlugin")?;_app.manage(AwaiShell(h));}
+ Ok(())}).build())
+ .invoke_handler(tauri::generate_handler![awai_host_info,drive_call,shell::awai_open_object,shell::awai_pending_open]).run(tauri::generate_context!()).expect("Drive initialization failed");}

@@ -1,11 +1,13 @@
 {
   "identifier": "drive-local",
-  "description": "Bounded app-private file operations and Android document picker; no arbitrary paths, shell, network or installer authority.",
+  "description": "Bounded app-private file operations and Android document picker; plus the allowlisted Awai OPEN_OBJECT intent; no arbitrary paths, shell, network or installer authority.",
   "windows": [
     "main"
   ],
   "permissions": [
     "allow-awai-host-info",
-    "allow-drive-call"
+    "allow-drive-call",
+    "allow-awai-open-object",
+    "allow-awai-pending-open"
   ]
 }
