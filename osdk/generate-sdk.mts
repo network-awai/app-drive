@@ -10,8 +10,11 @@ import {
   ONTOLOGY_DISPLAY_NAME,
   ONTOLOGY_RID,
   ONTOLOGY_SUMMARY,
+  REPO_META_NAMESPACE,
   SDK_PACKAGE_NAME,
 } from "./constants.mts";
+import { QUERIES } from "./domain.mts";
+import { toQueryTypeMetadata } from "./query-types.mts";
 
 type OntologyIr = Parameters<typeof OntologyIrToFullMetadataConverter.getFullMetadataFromIr>[0];
 
@@ -47,13 +50,21 @@ function canonicalize(value: unknown): unknown {
   return value;
 }
 
-async function generateInto(directory: string) {
-  const ontologyPath = join(directory, "ontology.json");
+function runMaker(input: string, output: string, cwd: string, extraArgs: string[] = []) {
   const nodeArgs = nodeMajor < 24 ? ["--experimental-strip-types", "--no-warnings", makerEntry] : [makerEntry];
-  execFileSync(process.execPath, [...nodeArgs, "-i", join(osdkDir, "ontology.mts"), "-o", ontologyPath], {
-    cwd: directory,
+  execFileSync(process.execPath, [...nodeArgs, "-i", join(osdkDir, input), "-o", output, ...extraArgs], {
+    cwd,
     stdio: "inherit",
   });
+}
+
+async function generateInto(directory: string) {
+  const ontologyPath = join(directory, "ontology.json");
+  runMaker("ontology.mts", ontologyPath, directory);
+  // Repository-management types compile separately so the user SDK never sees them.
+  const repoMetaPath = join(directory, "repo-meta.ontology.json");
+  runMaker("repo-meta.mts", repoMetaPath, directory, ["--apiNamespace", REPO_META_NAMESPACE]);
+  const repoMetaJson = await readFile(repoMetaPath, "utf8");
 
   const rawOntologyJson = await readFile(ontologyPath, "utf8");
   const parsedRaw = JSON.parse(rawOntologyJson) as { ontology: OntologyIr; importedOntology?: Partial<OntologyIr> };
@@ -66,6 +77,12 @@ async function generateInto(directory: string) {
     displayName: ONTOLOGY_DISPLAY_NAME,
     description: ONTOLOGY_SUMMARY,
   };
+  // Functions: @osdk/maker's discovery needs a Foundry-only package, so the
+  // QueryTypeV2 metadata declared in domain.mts is merged here instead.
+  metadata.queryTypes = toQueryTypeMetadata(
+    QUERIES,
+    `ri.function-registry.main.function.${ONTOLOGY_API_NAME}`,
+  ) as unknown as typeof metadata.queryTypes;
 
   const metadataJson = `${JSON.stringify(canonicalize(metadata), null, 2)}\n`;
   const sdkDir = join(directory, "sdk");
@@ -84,7 +101,7 @@ async function generateInto(directory: string) {
     "module",
   );
 
-  return { rawOntologyJson, metadataJson, sdkDir };
+  return { rawOntologyJson, metadataJson, repoMetaJson, sdkDir };
 }
 
 async function listFiles(directory: string) {
@@ -123,6 +140,7 @@ try {
   if (
     first.rawOntologyJson !== second.rawOntologyJson ||
     first.metadataJson !== second.metadataJson ||
+    first.repoMetaJson !== second.repoMetaJson ||
     firstTreeSha !== secondTreeSha
   ) {
     throw new Error("Non-deterministic OSDK generation output detected");
@@ -130,12 +148,14 @@ try {
 
   const ontologySha256 = createHash("sha256").update(first.rawOntologyJson, "utf8").digest("hex");
   const ontologyMetadataSha256 = createHash("sha256").update(first.metadataJson, "utf8").digest("hex");
+  const repoMetaOntologySha256 = createHash("sha256").update(first.repoMetaJson, "utf8").digest("hex");
   const sdkManifestJson = `${JSON.stringify(
     {
       ontologyRid: ONTOLOGY_RID,
       ontologyApiName: ONTOLOGY_API_NAME,
       ontologySha256,
       ontologyMetadataSha256,
+      repoMetaOntologySha256,
       sdkTreeSha256: firstTreeSha,
       fileCount: firstFiles.length,
       files: firstFiles.map(({ path, bytes }) => ({
@@ -149,21 +169,29 @@ try {
 
   const targetOnt = join(osdkDir, "ontology.json");
   const targetMeta = join(osdkDir, "ontology-metadata.json");
+  const targetRepoMeta = join(osdkDir, "repo-meta.ontology.json");
   const targetManifest = join(osdkDir, "sdk-manifest.json");
   const targetSdk = join(osdkDir, "sdk");
 
   if (writeMode) {
     await writeFile(targetOnt, first.rawOntologyJson, "utf8");
     await writeFile(targetMeta, first.metadataJson, "utf8");
+    await writeFile(targetRepoMeta, first.repoMetaJson, "utf8");
     await writeFile(targetManifest, sdkManifestJson, "utf8");
     await rm(targetSdk, { recursive: true, force: true });
     await cp(first.sdkDir, targetSdk, { recursive: true });
-    console.log(`Generated ${firstFiles.length} SDK files + ontology.json + ontology-metadata.json + sdk-manifest.json`);
+    console.log(`Generated ${firstFiles.length} SDK files + ontology.json + ontology-metadata.json + repo-meta.ontology.json + sdk-manifest.json`);
   } else {
     const curOnt = await readFile(targetOnt, "utf8").catch(() => undefined);
     const curMeta = await readFile(targetMeta, "utf8").catch(() => undefined);
     const curManifest = await readFile(targetManifest, "utf8").catch(() => undefined);
-    if (curOnt !== first.rawOntologyJson || curMeta !== first.metadataJson || curManifest !== sdkManifestJson) {
+    const curRepoMeta = await readFile(targetRepoMeta, "utf8").catch(() => undefined);
+    if (
+      curOnt !== first.rawOntologyJson ||
+      curMeta !== first.metadataJson ||
+      curRepoMeta !== first.repoMetaJson ||
+      curManifest !== sdkManifestJson
+    ) {
       throw new Error("Checked-in OSDK artifacts differ from Maker/Generator output");
     }
     const curFiles = await listFiles(targetSdk).catch(() => []);

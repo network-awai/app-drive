@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DeviceHost } from './DeviceHost.js';
+import type { File } from './File.js';
+import type { SharedSpace } from './SharedSpace.js';
+import type { Person } from './Person.js';
+import type { Permission } from './Permission.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,35 +18,32 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace TrustReceipt {
+export namespace Folder {
   export type PropertyKeys =
-    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
-    | 'expiryTimestamp'
+    | 'folderId'
+    | 'folderName'
     | 'governanceStatus'
-    | 'issuedTimestamp'
-    | 'isVerified'
-    | 'ontologyVerificationState'
-    | 'receiptDigest'
-    | 'repositoryAnchorId'
-    | 'trustLevel'
+    | 'lifecycleState'
+    | 'ownerPersonId'
+    | 'parentFolderId'
+    | 'sharedSpaceId'
+    | 'trashedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deviceHosts: DeviceHost.ObjectSet;
+    readonly files: File.ObjectSet;
+    readonly owner: $SingleLinkAccessor<Person>;
+    readonly parentFolder: $SingleLinkAccessor<Folder>;
+    readonly permissions: Permission.ObjectSet;
+    readonly sharedSpace: $SingleLinkAccessor<SharedSpace>;
+    readonly subfolders: Folder.ObjectSet;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'CanonicalTargetId'
-     */
-    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,21 +59,21 @@ export namespace TrustReceipt {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ExpiryTimestamp'
+     *   display name: 'FolderId'
      */
-    readonly expiryTimestamp: $PropType['timestamp'] | undefined;
+    readonly folderId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'FolderName'
+     */
+    readonly folderName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,39 +83,33 @@ export namespace TrustReceipt {
     /**
      *   property status: active
      *
-     *   display name: 'IssuedTimestamp'
+     *   display name: 'LifecycleState'
      */
-    readonly issuedTimestamp: $PropType['timestamp'] | undefined;
+    readonly lifecycleState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'OwnerPersonId'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly ownerPersonId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OntologyVerificationState'
+     *   display name: 'ParentFolderId'
      */
-    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    readonly parentFolderId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReceiptDigest'
+     *   display name: 'SharedSpaceId'
      */
-    readonly receiptDigest: $PropType['string'] | undefined;
+    readonly sharedSpaceId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RepositoryAnchorId'
+     *   display name: 'TrashedAt'
      */
-    readonly repositoryAnchorId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TrustLevel'
-     */
-    readonly trustLevel: $PropType['string'] | undefined;
+    readonly trashedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -131,35 +125,35 @@ export namespace TrustReceipt {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<TrustReceipt, TrustReceipt.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Folder, Folder.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TrustReceipt.Props = keyof TrustReceipt.Props,
-  > = $Osdk.Instance<TrustReceipt, OPTIONS, K>;
+    K extends keyof Folder.Props = keyof Folder.Props,
+  > = $Osdk.Instance<Folder, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TrustReceipt.Props = keyof TrustReceipt.Props,
+    K extends keyof Folder.Props = keyof Folder.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface TrustReceipt extends $ObjectTypeDefinition {
+export interface Folder extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'TrustReceipt';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Folder';
+  primaryKeyApiName: 'folderId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: TrustReceipt.ObjectSet;
-    props: TrustReceipt.Props;
-    linksType: TrustReceipt.Links;
-    strictProps: TrustReceipt.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'TrustReceipt';
-    description: 'A cryptographic receipt verifying that a device host has been validated and authorized to receive or deliver encrypted files.';
-    displayName: 'Trust Receipt';
+    objectSet: Folder.ObjectSet;
+    props: Folder.Props;
+    linksType: Folder.Links;
+    strictProps: Folder.StrictProps;
+    requiredProps: 'folderId';
+    apiName: 'Folder';
+    description: 'A folder in My Drive or in a shared space. A folder without a parent is a root.';
+    displayName: 'Folder';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -173,18 +167,17 @@ export interface TrustReceipt extends $ObjectTypeDefinition {
       'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deviceHosts: $ObjectMetadata.Link<DeviceHost, true>;
+      files: $ObjectMetadata.Link<File, true>;
+      owner: $ObjectMetadata.Link<Person, false>;
+      parentFolder: $ObjectMetadata.Link<Folder, false>;
+      permissions: $ObjectMetadata.Link<Permission, true>;
+      sharedSpace: $ObjectMetadata.Link<SharedSpace, false>;
+      subfolders: $ObjectMetadata.Link<Folder, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'folderId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'CanonicalTargetId'
-       */
-      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,21 +193,21 @@ export interface TrustReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ExpiryTimestamp'
+       *   display name: 'FolderId'
        */
-      expiryTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      folderId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FolderName'
+       */
+      folderName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,39 +217,33 @@ export interface TrustReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IssuedTimestamp'
+       *   display name: 'LifecycleState'
        */
-      issuedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lifecycleState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'OwnerPersonId'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ownerPersonId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OntologyVerificationState'
+       *   display name: 'ParentFolderId'
        */
-      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      parentFolderId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReceiptDigest'
+       *   display name: 'SharedSpaceId'
        */
-      receiptDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      sharedSpaceId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RepositoryAnchorId'
+       *   display name: 'TrashedAt'
        */
-      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TrustLevel'
-       */
-      trustLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      trashedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -270,21 +257,21 @@ export interface TrustReceipt extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.TrustReceipt';
+    rid: 'ri.Folder';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'folderName';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const TrustReceipt = {
+export const Folder = {
   type: 'object',
-  apiName: 'TrustReceipt',
+  apiName: 'Folder',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'folderId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.TrustReceipt',
+    rid: 'ri.Folder',
   },
-} satisfies TrustReceipt & { internalDoNotUseMetadata: { rid: string } } as TrustReceipt;
+} satisfies Folder & { internalDoNotUseMetadata: { rid: string } } as Folder;

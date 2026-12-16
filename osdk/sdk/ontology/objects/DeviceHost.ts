@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EncryptedFileRecord } from './EncryptedFileRecord.js';
-import type { TrustReceipt } from './TrustReceipt.js';
+import type { SyncSnapshot } from './SyncSnapshot.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,24 +19,21 @@ import type {
 export namespace DeviceHost {
   export type PropertyKeys =
     | 'attestationScore'
-    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deviceHostId'
     | 'deviceName'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isOnline'
-    | 'ontologyVerificationState'
     | 'platformType'
-    | 'registrationTimestamp'
-    | 'repositoryAnchorId'
+    | 'registeredAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly encryptedFileRecords: EncryptedFileRecord.ObjectSet;
-    readonly trustReceipts: $SingleLinkAccessor<TrustReceipt>;
+    readonly encryptedRecords: EncryptedFileRecord.ObjectSet;
+    readonly syncSnapshots: SyncSnapshot.ObjectSet;
   }
 
   export interface Props {
@@ -49,15 +46,15 @@ export namespace DeviceHost {
     /**
      *   property status: active
      *
-     *   display name: 'CanonicalTargetId'
-     */
-    readonly canonicalTargetId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeviceHostId'
+     */
+    readonly deviceHostId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -70,12 +67,6 @@ export namespace DeviceHost {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -97,27 +88,15 @@ export namespace DeviceHost {
     /**
      *   property status: active
      *
-     *   display name: 'OntologyVerificationState'
-     */
-    readonly ontologyVerificationState: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'PlatformType'
      */
     readonly platformType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationTimestamp'
+     *   display name: 'RegisteredAt'
      */
-    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RepositoryAnchorId'
-     */
-    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    readonly registeredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -151,16 +130,16 @@ export interface DeviceHost extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DeviceHost';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'deviceHostId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DeviceHost.ObjectSet;
     props: DeviceHost.Props;
     linksType: DeviceHost.Links;
     strictProps: DeviceHost.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'deviceHostId';
     apiName: 'DeviceHost';
-    description: 'A registered device endpoint capable of hosting encrypted file delivery, identified by platform and hardware attestation.';
+    description: "One of the user's devices that holds and syncs the drive, identified by platform and attestation.";
     displayName: 'Device Host';
     icon: {
       type: 'blueprint';
@@ -175,11 +154,11 @@ export interface DeviceHost extends $ObjectTypeDefinition {
       'gov.DomainGovernedArtifact': {};
     };
     links: {
-      encryptedFileRecords: $ObjectMetadata.Link<EncryptedFileRecord, true>;
-      trustReceipts: $ObjectMetadata.Link<TrustReceipt, false>;
+      encryptedRecords: $ObjectMetadata.Link<EncryptedFileRecord, true>;
+      syncSnapshots: $ObjectMetadata.Link<SyncSnapshot, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'deviceHostId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -191,15 +170,15 @@ export interface DeviceHost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CanonicalTargetId'
-       */
-      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeviceHostId'
+       */
+      deviceHostId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,12 +191,6 @@ export interface DeviceHost extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -239,27 +212,15 @@ export interface DeviceHost extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OntologyVerificationState'
-       */
-      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'PlatformType'
        */
       platformType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationTimestamp'
+       *   display name: 'RegisteredAt'
        */
-      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RepositoryAnchorId'
-       */
-      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -275,7 +236,7 @@ export interface DeviceHost extends $ObjectTypeDefinition {
     };
     rid: 'ri.DeviceHost';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'deviceName';
     type: 'object';
     visibility: undefined;
   };
@@ -285,7 +246,7 @@ export const DeviceHost = {
   type: 'object',
   apiName: 'DeviceHost',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'deviceHostId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DeviceHost',

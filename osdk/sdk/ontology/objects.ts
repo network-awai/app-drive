@@ -1,8 +1,12 @@
-export { BotProfile } from './objects/BotProfile.js';
-export { DeliveryPipeline } from './objects/DeliveryPipeline.js';
+export { Comment } from './objects/Comment.js';
 export { DeviceHost } from './objects/DeviceHost.js';
 export { EncryptedFileRecord } from './objects/EncryptedFileRecord.js';
+export { File } from './objects/File.js';
+export { Folder } from './objects/Folder.js';
 export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
 export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
+export { Permission } from './objects/Permission.js';
+export { Person } from './objects/Person.js';
+export { Revision } from './objects/Revision.js';
+export { SharedSpace } from './objects/SharedSpace.js';
 export { SyncSnapshot } from './objects/SyncSnapshot.js';
-export { TrustReceipt } from './objects/TrustReceipt.js';

@@ -11,129 +11,57 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace sealEncryptedFile {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    canonicalTargetId: {
-      displayName: 'CanonicalTargetId';
+    ciphertextSha256: {
+      displayName: 'CiphertextSha256';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
-    createdAt: {
-      displayName: 'CreatedAt';
+    ciphertextSizeBytes: {
+      displayName: 'CiphertextSizeBytes';
+      multiplicity: false;
+      nullable: false;
+      type: 'long';
+    };
+    deviceHostId: {
+      displayName: 'DeviceHostId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    encryptedRecordId: {
+      displayName: 'EncryptedRecordId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    sealedAt: {
+      displayName: 'SealedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    egressPermitted: {
-      displayName: 'EgressPermitted';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    executionMode: {
-      displayName: 'ExecutionMode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    fileName: {
-      displayName: 'FileName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    fileSizeBytes: {
-      displayName: 'FileSizeBytes';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    governanceStatus: {
-      displayName: 'GovernanceStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    isRevoked: {
-      displayName: 'IsRevoked';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    ontologyVerificationState: {
-      displayName: 'OntologyVerificationState';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    repositoryAnchorId: {
-      displayName: 'RepositoryAnchorId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    sealTimestamp: {
-      displayName: 'SealTimestamp';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    updatedAt: {
-      displayName: 'UpdatedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    validationDigest: {
-      displayName: 'ValidationDigest';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
   };
 
   /**
-   * Seal a plaintext file into an encrypted artifact with a validation digest and mark it as non-revoked.
+   * Records ciphertext sealed on an online device host.
    */
   export interface Params {
-    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ciphertextSha256: ActionParam.PrimitiveType<'string'>;
 
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ciphertextSizeBytes: ActionParam.PrimitiveType<'long'>;
 
-    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+    readonly deviceHostId: ActionParam.PrimitiveType<'string'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly encryptedRecordId: ActionParam.PrimitiveType<'string'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
-
-    readonly fileName: ActionParam.PrimitiveType<'string'>;
-
-    readonly fileSizeBytes: ActionParam.PrimitiveType<'integer'>;
-
-    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
-
-    readonly isRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly sealTimestamp: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+    readonly sealedAt: ActionParam.PrimitiveType<'timestamp'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Seal a plaintext file into an encrypted artifact with a validation digest and mark it as non-revoked.
+     * Records ciphertext sealed on an online device host.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: sealEncryptedFile.Params,
@@ -148,31 +76,17 @@ export namespace sealEncryptedFile {
 }
 
 /**
- * Seal a plaintext file into an encrypted artifact with a validation digest and mark it as non-revoked.
- *
- * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
- * can change the behavior of the applied action. If prefills are configured, null prevents them
- * from being applied. If a parameter modifies an object's property, null will clear the data from
- * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
- * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} fileName
- * @param {ActionParam.PrimitiveType<"integer">} fileSizeBytes
- * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
- * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
- * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
- * @param {ActionParam.PrimitiveType<"timestamp">} sealTimestamp
- * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * Records ciphertext sealed on an online device host.
+ * @param {ActionParam.PrimitiveType<"string">} ciphertextSha256
+ * @param {ActionParam.PrimitiveType<"long">} ciphertextSizeBytes
+ * @param {ActionParam.PrimitiveType<"string">} deviceHostId
+ * @param {ActionParam.PrimitiveType<"string">} encryptedRecordId
+ * @param {ActionParam.PrimitiveType<"timestamp">} sealedAt
  */
 export interface sealEncryptedFile extends ActionDefinition<sealEncryptedFile.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'sealEncryptedFile';
-    description: 'Seal a plaintext file into an encrypted artifact with a validation digest and mark it as non-revoked.';
+    description: 'Records ciphertext sealed on an online device host.';
     displayName: 'Seal Encrypted File';
     modifiedEntities: {
       EncryptedFileRecord: {

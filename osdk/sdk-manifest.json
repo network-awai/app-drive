@@ -1,10 +1,11 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.network-awai-app-hozon-v1",
   "ontologyApiName": "networkAwaiAppHozon",
-  "ontologySha256": "680cbcb3930b51eb3af7a888af8101d4fb780ad0735221c4bc38d6fa5fa84fef",
-  "ontologyMetadataSha256": "2b9149ca191cf9a1b96724a43300387a7a2459b6dea7d9b858e07b1cb46bb15a",
-  "sdkTreeSha256": "3e85ee4016cf8824b48338e9ccf2b7d06634a17b8f986f5598b9aa402985014e",
-  "fileCount": 22,
+  "ontologySha256": "b61f9167c0fd3373f7744ce2675243914a3820c87c302abbeb1b71b7d007ecff",
+  "ontologyMetadataSha256": "4f7cb64401c054e7a24e91e70c2f67683aa58aef09a2c5a8fbfd3766fa5d56a8",
+  "repoMetaOntologySha256": "a29905c633ff14987bc9dc915c55189a3bd25f476e8ac84c2333c4cdd1917cc1",
+  "sdkTreeSha256": "218b8e2fdde2ac912fb797c4eb2ba12bafa86e787d5cf725d6cd84ad870fd901",
+  "fileCount": 57,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,35 +13,123 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "d1500cf4363756fa17cc204a46a893627c155b5b689071839aa9f8af3b2f242b"
+      "sha256": "5a9669d9868b4cf761300111ce119a30b88e9ab6e90a3a941c5cfb2576b0d575"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "4b07c4d74b03f2a754fd49535e83e133fb1279af96dcd9297cee006bd2dbd1ac"
+      "sha256": "8d9718df22e2087e46ba839dfce5c34ab12951bf21b1a561893bde158e28bbed"
+    },
+    {
+      "path": "sdk/ontology/actions/addComment.ts",
+      "sha256": "ba9e3a34e7bb935449cdfdf008e802a6efa4e2ea2e359a37559882f7c0995836"
+    },
+    {
+      "path": "sdk/ontology/actions/addSharedSpaceMember.ts",
+      "sha256": "14e23eaf7ba0135a0aeed64a4520145557d817c16568b61525fe9d6463bffbe1"
     },
     {
       "path": "sdk/ontology/actions/captureSyncSnapshot.ts",
-      "sha256": "867592cc0449530443f083723b1391e077bb3a92d9bffa8844f0c3a16da31769"
+      "sha256": "7080090be88ca15688f8e8b62bef6f946cc6861d7b38d8f2e1661cc7e4f175db"
     },
     {
-      "path": "sdk/ontology/actions/initiateDelivery.ts",
-      "sha256": "011504505b05f79a99983aee3dc61cd638de2863429f73e29b31c0c2b0822050"
+      "path": "sdk/ontology/actions/changePermissionRole.ts",
+      "sha256": "21d165c330b9bd00dc9b25d8310474a2dcd2fb7a3d383184d6c9a8f9736fa6eb"
+    },
+    {
+      "path": "sdk/ontology/actions/createFolder.ts",
+      "sha256": "451428666b97578c20602da08d52ba93a9197d1ce9e75bfb0b347950597db0c5"
+    },
+    {
+      "path": "sdk/ontology/actions/createSharedSpace.ts",
+      "sha256": "4140bb1a010c5974bd7ddaa14f497992a3ac2905bba02020f2a398939bae93d2"
+    },
+    {
+      "path": "sdk/ontology/actions/deleteComment.ts",
+      "sha256": "c1b84860994cdf4a54430e6ebb850200155abfe8fde840d606e647748eb7c213"
+    },
+    {
+      "path": "sdk/ontology/actions/deleteFile.ts",
+      "sha256": "34a988ff5e2c9d21e05a1900e7ab7c91410c82e0aa1b7ab330976f36310fb4ed"
+    },
+    {
+      "path": "sdk/ontology/actions/moveFile.ts",
+      "sha256": "c3bcf7d06c332856d654fe8e78ece4341b811e8f6c25eb3f1fe2aed37dc7d0d5"
     },
     {
       "path": "sdk/ontology/actions/registerDeviceHost.ts",
-      "sha256": "2fe09395d7a68a1509378ba2f5afc4a1b971909aec5c75a1dc03a646ce0f7df9"
+      "sha256": "978c1554a4e7b07b4456f7da8b6ac7be0c6c292c432029f3c77c7f08b9f9d783"
+    },
+    {
+      "path": "sdk/ontology/actions/renameFile.ts",
+      "sha256": "cc3dd6b75633a5e6138cf24d3e5f796f58ff7926e84f7b226a49f92d8c824e49"
+    },
+    {
+      "path": "sdk/ontology/actions/renameFolder.ts",
+      "sha256": "38717a6a07b274d3610a14f7650f3d88270494138d46746250ad4a63e1ffaa5d"
+    },
+    {
+      "path": "sdk/ontology/actions/resolveComment.ts",
+      "sha256": "de38e343fcb51acd7d6e255b35b14321886f3db2c9c07c8ea459d7d846aaef35"
+    },
+    {
+      "path": "sdk/ontology/actions/restoreFile.ts",
+      "sha256": "4943cdf54bd4ede241b3aa0697668156ac5b612873470130593ee84636cb3391"
+    },
+    {
+      "path": "sdk/ontology/actions/restoreFolder.ts",
+      "sha256": "b52e762054d6231b741f88b80f088f036cc722259b06fc4b7adf014cee1ba269"
+    },
+    {
+      "path": "sdk/ontology/actions/restoreRevision.ts",
+      "sha256": "a8b8a63543770862a67752031ba62ce02c49fdfc087105fe4fa3d3850edc59b8"
     },
     {
       "path": "sdk/ontology/actions/revokeEncryptedFile.ts",
-      "sha256": "0a2836a8db35761cfe771926896111dffa2913a9e23ff3b9513d56fbe0de01d3"
+      "sha256": "71723b8bdeaf3b07c26952b365462288ad38e0cfb74b6a2b3f897127759244ce"
     },
     {
       "path": "sdk/ontology/actions/sealEncryptedFile.ts",
-      "sha256": "b031060235723301d935f7113dd4e06fd209d1dc8cd37fadf6f3fe6a55e4bd26"
+      "sha256": "3986ccb6f3049bb54706abdf53d721d92161b866f6817d7aed8355a3239995ee"
     },
     {
-      "path": "sdk/ontology/actions/verifyTrustReceipt.ts",
-      "sha256": "a874f92817bb187cbd506eb6ca445ed177cb413efadfe8f5ce405262faf1765f"
+      "path": "sdk/ontology/actions/setDeviceOnline.ts",
+      "sha256": "46eb4ad6d4832f714702c7e84a115a4754df4710a98fed731a824beb3d8f7bd3"
+    },
+    {
+      "path": "sdk/ontology/actions/shareFile.ts",
+      "sha256": "c6ec5ece033eee02ae4d85a467bc92417a792394dbc95dcb7d2789e731e06b29"
+    },
+    {
+      "path": "sdk/ontology/actions/shareFolder.ts",
+      "sha256": "6f53070dfe7a5707a350f1de78cb82572d8110334a660bb2146c9f7f1525a7b3"
+    },
+    {
+      "path": "sdk/ontology/actions/starFile.ts",
+      "sha256": "d2ced4e1c2ea69a37bdc1e719895abcdfe0345171ee694395017e6511ab69e12"
+    },
+    {
+      "path": "sdk/ontology/actions/trashFile.ts",
+      "sha256": "0539a986a5039201897cb56278fb1f3a9d3cf9d01b4c2b7f7468ff2e17c34074"
+    },
+    {
+      "path": "sdk/ontology/actions/trashFolder.ts",
+      "sha256": "d05c1c04b0ea02615a12cc7ba0599ddf5b7abf15bfe84685fd071e3d65059a1c"
+    },
+    {
+      "path": "sdk/ontology/actions/unshare.ts",
+      "sha256": "bca4dc4737a6e31e2710b6593ddb3748b791b4201230d1d155e1e4ec87064f80"
+    },
+    {
+      "path": "sdk/ontology/actions/uploadFile.ts",
+      "sha256": "ce1a3a4a0f523641b1d3fd9ea0b893595f19b1e08f51a56eb96cb44f88c98819"
+    },
+    {
+      "path": "sdk/ontology/actions/uploadRevision.ts",
+      "sha256": "e00d89554d3e271cc5b336ea76b9f2b2032327f9b9c7e6983affd9d1c4c5b4cb"
+    },
+    {
+      "path": "sdk/ontology/actions/viewFile.ts",
+      "sha256": "7a245d02c724ddcb9196bdbb18a76791eac2a1cb2e9c3a3ac01949dbc140f6ed"
     },
     {
       "path": "sdk/ontology/agents.ts",
@@ -56,43 +145,95 @@
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "e868834785efc5846ac5f84fab05e35a5e70674b6d8cd91c09fe603c94de186d"
+      "sha256": "0a7c301f7373b1a87fd74b3ba218689c310b4e668cc202b23310aaa31b12149b"
     },
     {
-      "path": "sdk/ontology/objects/BotProfile.ts",
-      "sha256": "534369c485e7e518f8cb7d907f84a12f4bfb0a49e0879bbd273d7ec78c9dd7d9"
-    },
-    {
-      "path": "sdk/ontology/objects/DeliveryPipeline.ts",
-      "sha256": "258067163d55573a2aa73f10aa5505987b740d54ddde16a79c5ff5b3f0f57721"
+      "path": "sdk/ontology/objects/Comment.ts",
+      "sha256": "75db309ff3ab76eb92c012cdda12672d8d9281ae87dc413128a324ce0a4e77b8"
     },
     {
       "path": "sdk/ontology/objects/DeviceHost.ts",
-      "sha256": "dfdb193bdd4fec07a58b366830b8d64e1e49156c496907aaf71a9f2bf33a39cc"
+      "sha256": "d9078b84c47eff724f48bc30e5ac0dafa4b5ccafad08d9755705cad6da92540b"
     },
     {
       "path": "sdk/ontology/objects/EncryptedFileRecord.ts",
-      "sha256": "8dc3cd96c3ca0b88c22200429144bae6fb143b648158cf7be4ec2f0917aa3e7a"
+      "sha256": "5697c097ab7520f1512a4d7576387884cd33010c247ba2cbfc37ee702811dc40"
+    },
+    {
+      "path": "sdk/ontology/objects/File.ts",
+      "sha256": "87067b09c40affa3845aee50a034158fccc8fed8517d408a8860e084348cb4bd"
+    },
+    {
+      "path": "sdk/ontology/objects/Folder.ts",
+      "sha256": "e9d9cef6e113d6ab9077ba206413f92ec96576143a3822b310b1673660ec7586"
+    },
+    {
+      "path": "sdk/ontology/objects/Permission.ts",
+      "sha256": "003ff33340c97003f22086080376ca1fe3b77c6f8ee2e5c3de06620cb7899366"
+    },
+    {
+      "path": "sdk/ontology/objects/Person.ts",
+      "sha256": "4d96004a94da6706a244a8d38890989d7a2ea642920106a95bbd26c46de17298"
     },
     {
       "path": "sdk/ontology/objects/RepositoryAnchor.ts",
-      "sha256": "446e103a5595c9ca953d98f85ea1aa4b64dbf264435e538c4f874784e1acc6bf"
+      "sha256": "202d935e4111aacfeb9bd1c274f09d2c8a996d00d40842de6744a5baf973e805"
+    },
+    {
+      "path": "sdk/ontology/objects/Revision.ts",
+      "sha256": "01033db6713a649eef9c1cb385a4aa3919cc708097aff423f599a2b2668aa3ae"
     },
     {
       "path": "sdk/ontology/objects/SekaiShushuDomain.ts",
-      "sha256": "da4f032e1d43bf014e9469a0f5a8089613c3901ea4cbe64f5b09f07e04621236"
+      "sha256": "3875df142d8f593f7307583b47a7788872c08f90444d1b03f7a2e367848c3a60"
+    },
+    {
+      "path": "sdk/ontology/objects/SharedSpace.ts",
+      "sha256": "9c050006c0b56f58c510f9d0e7138345403152dbdf4642e8cde4e12e060e3997"
     },
     {
       "path": "sdk/ontology/objects/SyncSnapshot.ts",
-      "sha256": "ea527cfe2c99e5c7382f058f16141e94ed049fe81620a560a4001992399871ee"
-    },
-    {
-      "path": "sdk/ontology/objects/TrustReceipt.ts",
-      "sha256": "21028c6fd064864def80b25c2e51b526ab2e7605a2ee401e4503296b5f604f1a"
+      "sha256": "d13d70f8bf60603d65205b8034e8dacd6c170c5f468ebb1db902491a4553ee96"
     },
     {
       "path": "sdk/ontology/queries.ts",
-      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+      "sha256": "c5939f6011b0f73aa1b72da48ee289758e3a8ab254536b75732f56a04f6c412c"
+    },
+    {
+      "path": "sdk/ontology/queries/fileRevisions.ts",
+      "sha256": "832638bc0dad89fb169ff1dd6d4732046848d20a5e1850887a5f7322cd233ffc"
+    },
+    {
+      "path": "sdk/ontology/queries/filesInFolder.ts",
+      "sha256": "f1e994a3f20068a08724fc1551a648c68499835a3095d9346c962b0f63c0b805"
+    },
+    {
+      "path": "sdk/ontology/queries/openComments.ts",
+      "sha256": "a8918ee383f47833ff3e43a3c5f5dfda6a96743783952f2a39d882c771bd301b"
+    },
+    {
+      "path": "sdk/ontology/queries/recentFiles.ts",
+      "sha256": "4fa9266f89b919d0706896dbcf33d8f25028b87e2d0a58381dfad462b5a0bc13"
+    },
+    {
+      "path": "sdk/ontology/queries/searchFiles.ts",
+      "sha256": "c97649d2a004c5556b8651de29fff73458d3c8321e6c61d4be9046bf31986cf0"
+    },
+    {
+      "path": "sdk/ontology/queries/sharedWithMe.ts",
+      "sha256": "5653f5196d488084159b429327661ce8f4353cc4062b52daf41082ebe8ba9094"
+    },
+    {
+      "path": "sdk/ontology/queries/starredFiles.ts",
+      "sha256": "ff59b086d1c5e450bb4208784a5c2fc4ea2461e835db70eae7d60d4d1abe8dba"
+    },
+    {
+      "path": "sdk/ontology/queries/subfolders.ts",
+      "sha256": "7d13f20e4d82920ca82a10dbbf71c7f8bc4171b4b17c8cd5f336e4da2b3ae54a"
+    },
+    {
+      "path": "sdk/ontology/queries/trashedFiles.ts",
+      "sha256": "bd885378e97f480936f5acbce54168dc82745db0f4da7548215ec90d7e9adb4c"
     }
   ]
 }

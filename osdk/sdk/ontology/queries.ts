@@ -1,1 +1,9 @@
-export {};
+export { fileRevisions } from './queries/fileRevisions.js';
+export { filesInFolder } from './queries/filesInFolder.js';
+export { openComments } from './queries/openComments.js';
+export { recentFiles } from './queries/recentFiles.js';
+export { searchFiles } from './queries/searchFiles.js';
+export { sharedWithMe } from './queries/sharedWithMe.js';
+export { starredFiles } from './queries/starredFiles.js';
+export { subfolders } from './queries/subfolders.js';
+export { trashedFiles } from './queries/trashedFiles.js';

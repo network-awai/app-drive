@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DeliveryPipeline } from './DeliveryPipeline.js';
+import type { File } from './File.js';
+import type { Person } from './Person.js';
+import type { Comment } from './Comment.js';
+import type { EncryptedFileRecord } from './EncryptedFileRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,47 +18,45 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace BotProfile {
+export namespace Revision {
   export type PropertyKeys =
-    | 'activationTimestamp'
-    | 'botName'
-    | 'canonicalTargetId'
+    | 'authorPersonId'
+    | 'contentSha256'
     | 'createdAt'
-    | 'cronIntervalSeconds'
     | 'egressPermitted'
-    | 'entityId'
+    | 'encryptedRecordId'
     | 'executionMode'
+    | 'fileId'
     | 'governanceStatus'
-    | 'isActive'
-    | 'ontologyVerificationState'
-    | 'repositoryAnchorId'
-    | 'soulDigest'
+    | 'keepForever'
+    | 'revisionId'
+    | 'revisionNumber'
+    | 'savedAt'
+    | 'sizeBytes'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deliveryPipelines: DeliveryPipeline.ObjectSet;
+    readonly author: $SingleLinkAccessor<Person>;
+    readonly comments: Comment.ObjectSet;
+    readonly currentOfFiles: File.ObjectSet;
+    readonly encryptedRecord: $SingleLinkAccessor<EncryptedFileRecord>;
+    readonly file: $SingleLinkAccessor<File>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActivationTimestamp'
+     *   display name: 'AuthorPersonId'
      */
-    readonly activationTimestamp: $PropType['timestamp'] | undefined;
+    readonly authorPersonId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BotName'
+     *   display name: 'ContentSha256'
      */
-    readonly botName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CanonicalTargetId'
-     */
-    readonly canonicalTargetId: $PropType['string'] | undefined;
+    readonly contentSha256: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,21 +66,15 @@ export namespace BotProfile {
     /**
      *   property status: active
      *
-     *   display name: 'CronIntervalSeconds'
-     */
-    readonly cronIntervalSeconds: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EncryptedRecordId'
      */
-    readonly entityId: $PropType['string'];
+    readonly encryptedRecordId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,33 +84,45 @@ export namespace BotProfile {
     /**
      *   property status: active
      *
+     *   display name: 'FileId'
+     */
+    readonly fileId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'KeepForever'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly keepForever: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OntologyVerificationState'
+     *   display name: 'RevisionId'
      */
-    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    readonly revisionId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RepositoryAnchorId'
+     *   display name: 'RevisionNumber'
      */
-    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    readonly revisionNumber: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SoulDigest'
+     *   display name: 'SavedAt'
      */
-    readonly soulDigest: $PropType['string'] | undefined;
+    readonly savedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SizeBytes'
+     */
+    readonly sizeBytes: $PropType['long'] | undefined;
     /**
      *   property status: active
      *
@@ -131,35 +138,35 @@ export namespace BotProfile {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<BotProfile, BotProfile.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Revision, Revision.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof BotProfile.Props = keyof BotProfile.Props,
-  > = $Osdk.Instance<BotProfile, OPTIONS, K>;
+    K extends keyof Revision.Props = keyof Revision.Props,
+  > = $Osdk.Instance<Revision, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof BotProfile.Props = keyof BotProfile.Props,
+    K extends keyof Revision.Props = keyof Revision.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface BotProfile extends $ObjectTypeDefinition {
+export interface Revision extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'BotProfile';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Revision';
+  primaryKeyApiName: 'revisionId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: BotProfile.ObjectSet;
-    props: BotProfile.Props;
-    linksType: BotProfile.Links;
-    strictProps: BotProfile.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'BotProfile';
-    description: 'An autonomous agent profile that can initiate drive operations, manage sync snapshots, and enforce trust policies.';
-    displayName: 'Bot Profile';
+    objectSet: Revision.ObjectSet;
+    props: Revision.Props;
+    linksType: Revision.Links;
+    strictProps: Revision.StrictProps;
+    requiredProps: 'revisionId';
+    apiName: 'Revision';
+    description: "A saved version of a file's content.";
+    displayName: 'Revision';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -173,30 +180,28 @@ export interface BotProfile extends $ObjectTypeDefinition {
       'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deliveryPipelines: $ObjectMetadata.Link<DeliveryPipeline, true>;
+      author: $ObjectMetadata.Link<Person, false>;
+      comments: $ObjectMetadata.Link<Comment, true>;
+      currentOfFiles: $ObjectMetadata.Link<File, true>;
+      encryptedRecord: $ObjectMetadata.Link<EncryptedFileRecord, false>;
+      file: $ObjectMetadata.Link<File, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'revisionId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActivationTimestamp'
+       *   display name: 'AuthorPersonId'
        */
-      activationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      authorPersonId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BotName'
+       *   display name: 'ContentSha256'
        */
-      botName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CanonicalTargetId'
-       */
-      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      contentSha256: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +211,15 @@ export interface BotProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CronIntervalSeconds'
-       */
-      cronIntervalSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EncryptedRecordId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      encryptedRecordId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,33 +229,45 @@ export interface BotProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FileId'
+       */
+      fileId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'KeepForever'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      keepForever: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OntologyVerificationState'
+       *   display name: 'RevisionId'
        */
-      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      revisionId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RepositoryAnchorId'
+       *   display name: 'RevisionNumber'
        */
-      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      revisionNumber: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SoulDigest'
+       *   display name: 'SavedAt'
        */
-      soulDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      savedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SizeBytes'
+       */
+      sizeBytes: $PropertyDef<'long', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -270,21 +281,21 @@ export interface BotProfile extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.BotProfile';
+    rid: 'ri.Revision';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'revisionId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const BotProfile = {
+export const Revision = {
   type: 'object',
-  apiName: 'BotProfile',
+  apiName: 'Revision',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'revisionId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.BotProfile',
+    rid: 'ri.Revision',
   },
-} satisfies BotProfile & { internalDoNotUseMetadata: { rid: string } } as BotProfile;
+} satisfies Revision & { internalDoNotUseMetadata: { rid: string } } as Revision;
