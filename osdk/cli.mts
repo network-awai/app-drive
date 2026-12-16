@@ -1,5 +1,6 @@
 import { FIXED_NOW, FIXTURE_STEPS } from "./fixtures.mts";
-import { createDomainOsdkRuntime, getSchemaSummary } from "./runtime.mts";
+import { createDomainOsdkRuntime } from "./runtime.mts";
+import { getSchemaSummary } from "./schema-summary.mts";
 
 const cmd = process.argv[2] ?? "inspect";
 

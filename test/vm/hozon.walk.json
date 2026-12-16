@@ -1,0 +1,282 @@
+{
+ "app": "network.awai.hozon",
+ "steps": [
+  {
+   "launch": "main"
+  },
+  {
+   "waitFor": {
+    "text": "最近使ったファイル"
+   }
+  },
+  {
+   "shot": "home-empty"
+  },
+  {
+   "tap": {
+    "label": "端末",
+    "role": "nav"
+   }
+  },
+  {
+   "tap": {
+    "text": "サンプルを入れる"
+   }
+  },
+  {
+   "waitFor": {
+    "text": "サンプルは入っています"
+   }
+  },
+  {
+   "shot": "devices-sample"
+  },
+  {
+   "tap": {
+    "label": "ホーム",
+    "role": "nav"
+   }
+  },
+  {
+   "waitFor": {
+    "text": "Meeting notes.txt"
+   }
+  },
+  {
+   "shot": "home-recent"
+  },
+  {
+   "type": "notes",
+   "into": {
+    "label": "ドライブで検索"
+   }
+  },
+  {
+   "shot": "home-search"
+  },
+  {
+   "tap": {
+    "label": "マイドライブ",
+    "role": "nav"
+   }
+  },
+  {
+   "shot": "my-drive"
+  },
+  {
+   "tap": {
+    "text": "My Drive"
+   }
+  },
+  {
+   "tap": {
+    "text": "Documents"
+   }
+  },
+  {
+   "shot": "folder-documents"
+  },
+  {
+   "tap": {
+    "text": "Project plan.pdf"
+   }
+  },
+  {
+   "waitFor": {
+    "text": "版の履歴"
+   }
+  },
+  {
+   "shot": "file-detail"
+  },
+  {
+   "tap": {
+    "label": "スターを付ける"
+   }
+  },
+  {
+   "tap": {
+    "label": "共有"
+   }
+  },
+  {
+   "type": "person-synthetic-a",
+   "into": {
+    "label": "連絡先の ID"
+   }
+  },
+  {
+   "shot": "share-who"
+  },
+  {
+   "tap": {
+    "label": "次へ"
+   }
+  },
+  {
+   "shot": "share-consent"
+  },
+  {
+   "tap": {
+    "text": "共有に同意します"
+   }
+  },
+  {
+   "tap": {
+    "label": "同意して共有する"
+   }
+  },
+  {
+   "waitFor": {
+    "text": "共有しました"
+   }
+  },
+  {
+   "shot": "share-done"
+  },
+  {
+   "type": "VM で確認しました",
+   "into": {
+    "label": "コメントを追加"
+   }
+  },
+  {
+   "tap": {
+    "label": "投稿"
+   }
+  },
+  {
+   "waitFor": {
+    "text": "コメントしました"
+   }
+  },
+  {
+   "shot": "file-comment"
+  },
+  {
+   "back": true
+  },
+  {
+   "back": true
+  },
+  {
+   "back": true
+  },
+  {
+   "tap": {
+    "label": "共有",
+    "role": "nav"
+   }
+  },
+  {
+   "waitFor": {
+    "text": "Budget.xlsx"
+   }
+  },
+  {
+   "shot": "shared-with-me"
+  },
+  {
+   "tap": {
+    "label": "スター",
+    "role": "nav"
+   }
+  },
+  {
+   "waitFor": {
+    "text": "Project plan.pdf"
+   }
+  },
+  {
+   "shot": "starred"
+  },
+  {
+   "tap": {
+    "label": "ホーム",
+    "role": "nav"
+   }
+  },
+  {
+   "tap": {
+    "text": "Holiday.jpg"
+   }
+  },
+  {
+   "tap": {
+    "label": "ゴミ箱に移動"
+   }
+  },
+  {
+   "tap": {
+    "label": "ゴミ箱に移動",
+    "within": "dialog"
+   }
+  },
+  {
+   "tap": {
+    "label": "ゴミ箱",
+    "role": "nav"
+   }
+  },
+  {
+   "waitFor": {
+    "text": "Holiday.jpg"
+   }
+  },
+  {
+   "shot": "trash"
+  },
+  {
+   "tap": {
+    "label": "元に戻す"
+   }
+  },
+  {
+   "tap": {
+    "label": "端末",
+    "role": "nav"
+   }
+  },
+  {
+   "tap": {
+    "text": "同期と保管庫を開く"
+   }
+  },
+  {
+   "wait": 2500
+  },
+  {
+   "shot": "vault-sync-screen"
+  },
+  {
+   "tap": {
+    "label": "Drive"
+   }
+  },
+  {
+   "waitFor": {
+    "text": "最近使ったファイル"
+   }
+  },
+  {
+   "shot": "back-to-drive"
+  },
+  {
+   "tap": {
+    "text": "Holiday.jpg"
+   }
+  },
+  {
+   "tap": {
+    "label": "写真で開く"
+   }
+  },
+  {
+   "wait": 3000
+  },
+  {
+   "shot": "cross-app-shashin",
+   "app": "network.awai.shashin"
+  }
+ ]
+}

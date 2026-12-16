@@ -8,7 +8,7 @@
     <!-- Package handover between network.awai.drive (retired) and network.awai.hozon, same signer only. -->
     <permission android:name="network.awai.permission.PACKAGE_HANDOVER" android:protectionLevel="signature" />
     <uses-permission android:name="network.awai.permission.PACKAGE_HANDOVER" />
-    <queries><package android:name="network.awai.home"/><package android:name="network.awai.drive"/><package android:name="network.awai.hozon"/></queries>
+    <queries><package android:name="network.awai.home"/><package android:name="network.awai.drive"/><package android:name="network.awai.hozon"/><!-- Other Awai apps this app may hand an object to. --><intent><action android:name="network.awai.intent.action.OPEN_OBJECT" /></intent></queries>
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
@@ -29,6 +29,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
                 <!-- AndroidTV support -->
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <!-- Another Awai app asks to show one of this app's objects (File or Folder). -->
+            <intent-filter>
+                <action android:name="network.awai.intent.action.OPEN_OBJECT" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 

@@ -1,5 +1,7 @@
 package network.awai.hozon
+import android.content.Intent
 import android.content.res.Configuration
+import network.awai.shell.AwaiShellPlugin
 import android.os.Bundle
 import androidx.core.view.WindowCompat
 import androidx.core.view.ViewCompat
@@ -32,6 +34,12 @@ class MainActivity: TauriActivity(){
   startActivity(launch)
   finish()
   return true
+ }
+ // singleTask: another Awai app opening a File or Folder reaches the running activity.
+ // Restart the page so the Drive screen opens that object (AwaiShellPlugin.pendingOpen).
+ override fun onNewIntent(intent:Intent){
+  super.onNewIntent(intent)
+  if(AwaiShellPlugin.refOf(intent)!=null){setIntent(intent);recreate()}
  }
  // uiMode is in the manifest's configChanges, so a theme switch arrives here
  // instead of recreating the activity.
