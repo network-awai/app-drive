@@ -5,7 +5,10 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
     <uses-permission android:name="android.permission.INTERNET"/>
-    <queries><package android:name="network.awai.home"/></queries>
+    <!-- Package handover between network.awai.drive (retired) and network.awai.hozon, same signer only. -->
+    <permission android:name="network.awai.permission.PACKAGE_HANDOVER" android:protectionLevel="signature" />
+    <uses-permission android:name="network.awai.permission.PACKAGE_HANDOVER" />
+    <queries><package android:name="network.awai.home"/><package android:name="network.awai.drive"/><package android:name="network.awai.hozon"/></queries>
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
@@ -38,6 +41,7 @@
             android:name="android.support.FILE_PROVIDER_PATHS"
             android:resource="@xml/file_paths" />
         </provider>
+        <provider android:name=".HandoverProvider" android:authorities="${applicationId}.handover" android:enabled="${handoverExport}" android:exported="true" android:permission="network.awai.permission.PACKAGE_HANDOVER" />
         <provider android:name=".DriveDocuments" android:authorities="${applicationId}.documents" android:exported="true" android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS"><intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter></provider>
     </application>
 </manifest>

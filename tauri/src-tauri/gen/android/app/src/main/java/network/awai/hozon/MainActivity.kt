@@ -1,4 +1,4 @@
-package network.awai.drive
+package network.awai.hozon
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.core.view.WindowCompat
@@ -7,7 +7,11 @@ import androidx.core.view.WindowInsetsCompat
 import kotlin.math.max
 class MainActivity: TauriActivity(){
  override fun onCreate(savedInstanceState:Bundle?){
+  // Move the data of the retired application ID network.awai.drive once, before the
+  // WebView or any vault operation starts (codex:awai-app-android-pkg-wamei).
+  PackageHandover.importOnce(this)
   super.onCreate(savedInstanceState)
+  if(PackageHandover.legacy()&&pointToSuccessor())return
   val content=findViewById<android.view.View>(android.R.id.content)
   ViewCompat.setOnApplyWindowInsetsListener(content){view,insets->
    val bars=insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -18,6 +22,16 @@ class MainActivity: TauriActivity(){
   }
   applySystemBarAppearance(resources.configuration)
   ViewCompat.requestApplyInsets(content)
+ }
+ // The final build of the retired ID sends the user to Hozon once it is installed with the
+ // same signer. The old data stays in place until the user uninstalls this app.
+ private fun pointToSuccessor():Boolean{
+  if(!PackageHandover.installedWithSameSigner(this,BuildConfig.HANDOVER_SUCCESSOR))return false
+  val launch=packageManager.getLaunchIntentForPackage(BuildConfig.HANDOVER_SUCCESSOR)?:return false
+  android.widget.Toast.makeText(this,getString(R.string.handover_moved),android.widget.Toast.LENGTH_LONG).show()
+  startActivity(launch)
+  finish()
+  return true
  }
  // uiMode is in the manifest's configChanges, so a theme switch arrives here
  // instead of recreating the activity.

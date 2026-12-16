@@ -1,5 +1,5 @@
-import network.awai.drive.DriveSaf;
-import network.awai.drive.DriveSafRecord;
+import network.awai.hozon.DriveSaf;
+import network.awai.hozon.DriveSafRecord;
 import java.io.*;import java.nio.charset.StandardCharsets;import java.nio.file.*;import java.util.*;import java.util.concurrent.Callable;import java.security.*;
 public class DriveSafTest{
  static int checks=0;

@@ -66,7 +66,8 @@ cd 50-infra/cloudflare/workers/drive-compat && node --test test/*.test.ts
 
 ## Awai Drive Tauri client
 
-`tauri/` owns the Android and macOS Tauri app `network.awai.drive`.
+`tauri/` owns the Android app `network.awai.hozon` (retired ID `network.awai.drive`,
+handover build only) and the macOS Tauri app `network.awai.drive`.
 Follow the workspace-level client runtime and consent contract. The client uses
 its local adapters and digest-pinned product dependencies. The existing
 `lg/`, `appview/`, and `otehon/` components have their own boundaries.
