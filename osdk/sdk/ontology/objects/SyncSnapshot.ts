@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EncryptedFileRecord } from './EncryptedFileRecord.js';
-import type { TrustReceipt } from './TrustReceipt.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +17,39 @@ import type {
 
 export namespace SyncSnapshot {
   export type PropertyKeys =
-    | 'capturedAt'
+    | 'canonicalTargetId'
+    | 'capturedTimestamp'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'fileCount'
     | 'governanceStatus'
-    | 'snapshotHash'
-    | 'sourceDeviceId'
+    | 'isComplete'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'snapshotDigest'
     | 'totalSizeBytes'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producingSnapshot: $SingleLinkAccessor<TrustReceipt>;
-    readonly snapshotFiles: EncryptedFileRecord.ObjectSet;
+    readonly encryptedFileRecords: EncryptedFileRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapturedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capturedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapturedTimestamp'
+     */
+    readonly capturedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +89,27 @@ export namespace SyncSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotHash'
+     *   display name: 'IsComplete'
      */
-    readonly snapshotHash: $PropType['string'] | undefined;
+    readonly isComplete: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceDeviceId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceDeviceId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SnapshotDigest'
+     */
+    readonly snapshotDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface SyncSnapshot extends $ObjectTypeDefinition {
     strictProps: SyncSnapshot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SyncSnapshot';
-    description: 'A point-in-time snapshot of the WNFS tree state used for incremental or full synchronization between devices.';
+    description: 'A point-in-time capture of the WNFS file tree state used for delta synchronization across device hosts.';
     displayName: 'Sync Snapshot';
     icon: {
       type: 'blueprint';
@@ -148,14 +167,13 @@ export interface SyncSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producingSnapshot: $ObjectMetadata.Link<TrustReceipt, false>;
-      snapshotFiles: $ObjectMetadata.Link<EncryptedFileRecord, true>;
+      encryptedFileRecords: $ObjectMetadata.Link<EncryptedFileRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +182,15 @@ export interface SyncSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapturedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapturedTimestamp'
+       */
+      capturedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +230,27 @@ export interface SyncSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotHash'
+       *   display name: 'IsComplete'
        */
-      snapshotHash: $PropertyDef<'string', 'nullable', 'single'>;
+      isComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceDeviceId'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceDeviceId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SnapshotDigest'
+       */
+      snapshotDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

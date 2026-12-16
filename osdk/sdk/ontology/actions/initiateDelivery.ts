@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiateDelivery {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    completedTimestamp: {
+      displayName: 'CompletedTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    deliveryStatus: {
-      displayName: 'DeliveryStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,16 +53,34 @@ export namespace initiateDelivery {
       nullable: false;
       type: 'string';
     };
-    initiatedAt: {
-      displayName: 'InitiatedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    pipelineMode: {
-      displayName: 'PipelineMode';
+    initiatedTimestamp: {
+      displayName: 'InitiatedTimestamp';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    isEgressPermitted: {
+      displayName: 'IsEgressPermitted';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pipelineStatus: {
+      displayName: 'PipelineStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     retryCount: {
@@ -64,12 +88,6 @@ export namespace initiateDelivery {
       multiplicity: false;
       nullable: true;
       type: 'integer';
-    };
-    targetDeviceId: {
-      displayName: 'TargetDeviceId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +104,14 @@ export namespace initiateDelivery {
   };
 
   /**
-   * Create and start a new delivery pipeline to push an encrypted file payload to a target device host.
+   * Start a new delivery pipeline to transmit an encrypted file to a target device host.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly deliveryStatus: ActionParam.PrimitiveType<'string'>;
+    readonly completedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +121,17 @@ export namespace initiateDelivery {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly initiatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly initiatedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly pipelineMode: ActionParam.PrimitiveType<'string'>;
+    readonly isEgressPermitted?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly pipelineStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly retryCount?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly targetDeviceId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace initiateDelivery {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create and start a new delivery pipeline to push an encrypted file payload to a target device host.
+     * Start a new delivery pipeline to transmit an encrypted file to a target device host.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateDelivery.Params,
@@ -132,29 +156,32 @@ export namespace initiateDelivery {
 }
 
 /**
- * Create and start a new delivery pipeline to push an encrypted file payload to a target device host.
+ * Start a new delivery pipeline to transmit an encrypted file to a target device host.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} completedTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} deliveryStatus
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [initiatedAt]
- * @param {ActionParam.PrimitiveType<"string">} pipelineMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} initiatedTimestamp
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEgressPermitted]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} pipelineStatus
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} [retryCount]
- * @param {ActionParam.PrimitiveType<"string">} targetDeviceId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface initiateDelivery extends ActionDefinition<initiateDelivery.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateDelivery';
-    description: 'Create and start a new delivery pipeline to push an encrypted file payload to a target device host.';
+    description: 'Start a new delivery pipeline to transmit an encrypted file to a target device host.';
     displayName: 'Initiate Delivery';
     modifiedEntities: {
       DeliveryPipeline: {

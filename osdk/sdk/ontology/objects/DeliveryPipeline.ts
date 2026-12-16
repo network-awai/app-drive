@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DeviceHost } from './DeviceHost.js';
+import type { EncryptedFileRecord } from './EncryptedFileRecord.js';
+import type { BotProfile } from './BotProfile.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +18,46 @@ import type {
 
 export namespace DeliveryPipeline {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedTimestamp'
     | 'createdAt'
-    | 'deliveryStatus'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'initiatedAt'
-    | 'pipelineMode'
+    | 'initiatedTimestamp'
+    | 'isEgressPermitted'
+    | 'ontologyVerificationState'
+    | 'pipelineStatus'
+    | 'repositoryAnchorId'
     | 'retryCount'
-    | 'targetDeviceId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deviceDeliveries: DeviceHost.ObjectSet;
+    readonly botProfiles: $SingleLinkAccessor<BotProfile>;
+    readonly encryptedFileRecords: EncryptedFileRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DeliveryStatus'
+     *   display name: 'CompletedTimestamp'
      */
-    readonly deliveryStatus: $PropType['string'] | undefined;
+    readonly completedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +85,39 @@ export namespace DeliveryPipeline {
     /**
      *   property status: active
      *
-     *   display name: 'InitiatedAt'
+     *   display name: 'InitiatedTimestamp'
      */
-    readonly initiatedAt: $PropType['timestamp'] | undefined;
+    readonly initiatedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PipelineMode'
+     *   display name: 'IsEgressPermitted'
      */
-    readonly pipelineMode: $PropType['string'] | undefined;
+    readonly isEgressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PipelineStatus'
+     */
+    readonly pipelineStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RetryCount'
      */
     readonly retryCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TargetDeviceId'
-     */
-    readonly targetDeviceId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +160,7 @@ export interface DeliveryPipeline extends $ObjectTypeDefinition {
     strictProps: DeliveryPipeline.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DeliveryPipeline';
-    description: 'A configured pipeline responsible for delivering encrypted file payloads to target devices via browser or local IPC.';
+    description: 'An orchestration record tracking the end-to-end delivery of an encrypted file from source to destination device host.';
     displayName: 'Delivery Pipeline';
     icon: {
       type: 'blueprint';
@@ -146,13 +169,14 @@ export interface DeliveryPipeline extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deviceDeliveries: $ObjectMetadata.Link<DeviceHost, true>;
+      botProfiles: $ObjectMetadata.Link<BotProfile, false>;
+      encryptedFileRecords: $ObjectMetadata.Link<EncryptedFileRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +185,21 @@ export interface DeliveryPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeliveryStatus'
+       *   display name: 'CompletedTimestamp'
        */
-      deliveryStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      completedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +227,39 @@ export interface DeliveryPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InitiatedAt'
+       *   display name: 'InitiatedTimestamp'
        */
-      initiatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      initiatedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PipelineMode'
+       *   display name: 'IsEgressPermitted'
        */
-      pipelineMode: $PropertyDef<'string', 'nullable', 'single'>;
+      isEgressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PipelineStatus'
+       */
+      pipelineStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RetryCount'
        */
       retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TargetDeviceId'
-       */
-      targetDeviceId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology network.awai.awaidriveontology.ontology
+(ontology network.awai.awaidriveencryptedfiledelivery.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-drive")
-  (:iri-base "https://itonami.cloud/ns/awai-drive-ontology#")
+  (:iri-base "https://itonami.cloud/ns/awai-drive-encrypted-file-delivery#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :awai-drive-ontology/EncryptedFileRecord
+  (class :awai-drive-encrypted-file-delivery/EncryptedFileRecord
     (:extends [:kotoba/Resource])
-    (:implements [:awai-drive-ontology/DomainGovernedArtifact])
-    (:primary-key :awai-drive-ontology/entityId)
-    (:required [:awai-drive-ontology/entityId :awai-drive-ontology/fileName :awai-drive-ontology/contentHash :awai-drive-ontology/fileSizeBytes :awai-drive-ontology/sealAlgorithm :awai-drive-ontology/isRevoked])
-    (:invariant "A SealedArtifact must have a non-null sealAlgorithm and a valid contentHash; isRevoked must be false for active delivery.")
-    (:meaning "Represents a file that has been cryptographically sealed and is ready for encrypted delivery."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :awai-drive-encrypted-file-delivery/entityId)
+    (:required [:awai-drive-encrypted-file-delivery/entityId :awai-drive-encrypted-file-delivery/fileName :awai-drive-encrypted-file-delivery/fileSizeBytes :awai-drive-encrypted-file-delivery/sealTimestamp :awai-drive-encrypted-file-delivery/isRevoked])
+    (:invariant "isRevoked must remain false while validationDigest is non-null and egressPermitted is true.")
+    (:meaning "Enforces that an EncryptedFileRecord cannot transition to revoked state once its validationDigest is bound to a VALIDATE_AND_EXECUTE admissi"))
 
-  (class :awai-drive-ontology/DeviceHost
+  (class :awai-drive-encrypted-file-delivery/DeviceHost
     (:extends [:kotoba/Resource])
-    (:implements [:awai-drive-ontology/DomainGovernedArtifact])
-    (:primary-key :awai-drive-ontology/entityId)
-    (:required [:awai-drive-ontology/entityId :awai-drive-ontology/deviceName :awai-drive-ontology/platform :awai-drive-ontology/appVersion :awai-drive-ontology/lastSyncedAt :awai-drive-ontology/isOnline])
-    (:invariant "A TrustedDevice must have isOnline equal to true and a valid appVersion matching a pinned snapshot.")
-    (:meaning "A device host that has been verified and is authorized to participate in sync and delivery operations."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :awai-drive-encrypted-file-delivery/entityId)
+    (:required [:awai-drive-encrypted-file-delivery/entityId :awai-drive-encrypted-file-delivery/deviceName :awai-drive-encrypted-file-delivery/platformType :awai-drive-encrypted-file-delivery/registrationTimestamp :awai-drive-encrypted-file-delivery/isOnline :awai-drive-encrypted-file-delivery/attestationScore])
+    (:invariant "Every DeliveryPipeline must have at least one TrustReceipt link where isVerified is true and expiryTimestamp is in the future.")
+    (:meaning "Guards that no DeliveryPipeline can target a DeviceHost without a valid, unexpired TrustReceipt linked to that host."))
 
-  (class :awai-drive-ontology/DeliveryPipeline
+  (class :awai-drive-encrypted-file-delivery/TrustReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:awai-drive-ontology/DomainGovernedArtifact])
-    (:primary-key :awai-drive-ontology/entityId)
-    (:required [:awai-drive-ontology/entityId :awai-drive-ontology/pipelineMode :awai-drive-ontology/targetDeviceId :awai-drive-ontology/deliveryStatus :awai-drive-ontology/retryCount :awai-drive-ontology/initiatedAt])
-    (:invariant "A VerifiedReceipt must have isVerified equal to true and a non-null signatureAlgorithm.")
-    (:meaning "A trust receipt whose signature has been cryptographically validated against the issuer's public key."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :awai-drive-encrypted-file-delivery/entityId)
+    (:required [:awai-drive-encrypted-file-delivery/entityId :awai-drive-encrypted-file-delivery/receiptDigest :awai-drive-encrypted-file-delivery/issuedTimestamp :awai-drive-encrypted-file-delivery/expiryTimestamp :awai-drive-encrypted-file-delivery/isVerified :awai-drive-encrypted-file-delivery/trustLevel])
+    (:invariant "isComplete must be true before any SyncSnapshot is used as a source for delta sync operations.")
+    (:meaning "Prevents delta synchronization from proceeding against an incomplete SyncSnapshot that may contain partial file trees."))
 
-  (class :awai-drive-ontology/TrustReceipt
+  (class :awai-drive-encrypted-file-delivery/SyncSnapshot
     (:extends [:kotoba/Resource])
-    (:implements [:awai-drive-ontology/DomainGovernedArtifact])
-    (:primary-key :awai-drive-ontology/entityId)
-    (:required [:awai-drive-ontology/entityId :awai-drive-ontology/receiptHash :awai-drive-ontology/signatureAlgorithm :awai-drive-ontology/issuerDeviceId :awai-drive-ontology/issuedAt :awai-drive-ontology/isVerified])
-    (:invariant "A SyncableSnapshot must have a non-null snapshotHash and fileCount greater than zero.")
-    (:meaning "A sync snapshot that is eligible for incremental synchronization to connected devices."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :awai-drive-encrypted-file-delivery/entityId)
+    (:required [:awai-drive-encrypted-file-delivery/entityId :awai-drive-encrypted-file-delivery/snapshotDigest :awai-drive-encrypted-file-delivery/capturedTimestamp :awai-drive-encrypted-file-delivery/fileCount :awai-drive-encrypted-file-delivery/totalSizeBytes :awai-drive-encrypted-file-delivery/isComplete])
+    (:invariant "isActive must be true for any BotProfile that has a link to a DeliveryPipeline or SyncSnapshot.")
+    (:meaning "Ensures that only active BotProfiles can initiate delivery pipelines or capture sync snapshots."))
 
-  (class :awai-drive-ontology/SyncSnapshot
+  (class :awai-drive-encrypted-file-delivery/DeliveryPipeline
     (:extends [:kotoba/Resource])
-    (:implements [:awai-drive-ontology/DomainGovernedArtifact])
-    (:primary-key :awai-drive-ontology/entityId)
-    (:required [:awai-drive-ontology/entityId :awai-drive-ontology/snapshotHash :awai-drive-ontology/fileCount :awai-drive-ontology/totalSizeBytes :awai-drive-ontology/sourceDeviceId :awai-drive-ontology/capturedAt])
-    (:invariant "An ActiveBotProfile must have isActive equal to true and a non-null cronSchedule.")
-    (:meaning "A bot profile that is currently active and scheduled to perform automated readback and qualification tasks."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :awai-drive-encrypted-file-delivery/entityId)
+    (:required [:awai-drive-encrypted-file-delivery/entityId :awai-drive-encrypted-file-delivery/pipelineStatus :awai-drive-encrypted-file-delivery/initiatedTimestamp :awai-drive-encrypted-file-delivery/completedTimestamp :awai-drive-encrypted-file-delivery/retryCount :awai-drive-encrypted-file-delivery/isEgressPermitted])
+    (:invariant "If any linked EncryptedFileRecord has egressPermitted equal to false, the associated DeliveryPipeline must have isEgressPermitted set to fal")
+    (:meaning "Enforces Green-Cross ADR-2608130100 by blocking egress when the egressPermitted flag is false on any linked artifact."))
 
-  (class :awai-drive-ontology/BotProfile
+  (class :awai-drive-encrypted-file-delivery/BotProfile
     (:extends [:kotoba/Resource])
-    (:implements [:awai-drive-ontology/DomainGovernedArtifact])
-    (:primary-key :awai-drive-ontology/entityId)
-    (:required [:awai-drive-ontology/entityId :awai-drive-ontology/botName :awai-drive-ontology/soulDescription :awai-drive-ontology/cronSchedule :awai-drive-ontology/isActive :awai-drive-ontology/lastRunAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :awai-drive-encrypted-file-delivery/entityId)
+    (:required [:awai-drive-encrypted-file-delivery/entityId :awai-drive-encrypted-file-delivery/botName :awai-drive-encrypted-file-delivery/soulDigest :awai-drive-encrypted-file-delivery/activationTimestamp :awai-drive-encrypted-file-delivery/isActive :awai-drive-encrypted-file-delivery/cronIntervalSeconds])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An automated agent profile (e.g., awai-drive bot) that performs scheduled readback checks, cron jobs, and qualification tasks."))
+    (:meaning "An autonomous agent profile that can initiate drive operations, manage sync snapshots, and enforce trust policies."))
 
-  (relation :awai-drive-ontology/containsEncryptedFile
-    (:from :awai-drive-ontology/SyncSnapshot)
-    (:to :awai-drive-ontology/EncryptedFileRecord)
-    (:foreign-key :awai-drive-ontology/entityId))
+  (relation :awai-drive-encrypted-file-delivery/deviceHostsEncryptedFile
+    (:from :awai-drive-encrypted-file-delivery/DeviceHost)
+    (:to :awai-drive-encrypted-file-delivery/EncryptedFileRecord)
+    (:foreign-key :awai-drive-encrypted-file-delivery/entityId))
 
-  (relation :awai-drive-ontology/deliversToDevice
-    (:from :awai-drive-ontology/DeliveryPipeline)
-    (:to :awai-drive-ontology/DeviceHost)
-    (:foreign-key :awai-drive-ontology/entityId))
+  (relation :awai-drive-encrypted-file-delivery/trustReceiptVerifiesDeviceHost
+    (:from :awai-drive-encrypted-file-delivery/TrustReceipt)
+    (:to :awai-drive-encrypted-file-delivery/DeviceHost)
+    (:foreign-key :awai-drive-encrypted-file-delivery/entityId))
 
-  (relation :awai-drive-ontology/issuedByDevice
-    (:from :awai-drive-ontology/TrustReceipt)
-    (:to :awai-drive-ontology/DeviceHost)
-    (:foreign-key :awai-drive-ontology/entityId))
+  (relation :awai-drive-encrypted-file-delivery/deliveryPipelineTargetsEncryptedFile
+    (:from :awai-drive-encrypted-file-delivery/DeliveryPipeline)
+    (:to :awai-drive-encrypted-file-delivery/EncryptedFileRecord)
+    (:foreign-key :awai-drive-encrypted-file-delivery/entityId))
 
-  (relation :awai-drive-ontology/producedBySnapshot
-    (:from :awai-drive-ontology/TrustReceipt)
-    (:to :awai-drive-ontology/SyncSnapshot)
-    (:foreign-key :awai-drive-ontology/entityId))
+  (relation :awai-drive-encrypted-file-delivery/syncSnapshotContainsEncryptedFile
+    (:from :awai-drive-encrypted-file-delivery/SyncSnapshot)
+    (:to :awai-drive-encrypted-file-delivery/EncryptedFileRecord)
+    (:foreign-key :awai-drive-encrypted-file-delivery/entityId))
 
-  (relation :awai-drive-ontology/monitorsBotProfile
-    (:from :awai-drive-ontology/DeviceHost)
-    (:to :awai-drive-ontology/BotProfile)
-    (:foreign-key :awai-drive-ontology/entityId))
+  (relation :awai-drive-encrypted-file-delivery/botProfileManagesDeliveryPipeline
+    (:from :awai-drive-encrypted-file-delivery/BotProfile)
+    (:to :awai-drive-encrypted-file-delivery/DeliveryPipeline)
+    (:foreign-key :awai-drive-encrypted-file-delivery/entityId))
 
-  (action :awai-drive-ontology/seal-encrypted-file
-    (:target :awai-drive-ontology/EncryptedFileRecord)
+  (cross-relation :awai-drive-encrypted-file-delivery/awaiDriveEncryptedFileDeliveryToRepositoryAnchor
+    (:from :awai-drive-encrypted-file-delivery/EncryptedFileRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :awai-drive-encrypted-file-delivery/repositoryAnchorId))
+
+  (cross-relation :awai-drive-encrypted-file-delivery/awaiDriveEncryptedFileDeliveryToCanonicalParent
+    (:from :awai-drive-encrypted-file-delivery/EncryptedFileRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :awai-drive-encrypted-file-delivery/canonicalTargetId))
+
+  (action :awai-drive-encrypted-file-delivery/seal-encrypted-file
+    (:target :awai-drive-encrypted-file-delivery/EncryptedFileRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Apply cryptographic sealing to a file record using passkey or device-bound key material, producing a sealed EncryptedFileRecord."))
+    (:meaning "Seal a plaintext file into an encrypted artifact with a validation digest and mark it as non-revoked."))
 
-  (action :awai-drive-ontology/initiate-delivery
-    (:target :awai-drive-ontology/DeliveryPipeline)
+  (action :awai-drive-encrypted-file-delivery/revoke-encrypted-file
+    (:target :awai-drive-encrypted-file-delivery/EncryptedFileRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create and start a new delivery pipeline to push an encrypted file payload to a target device host."))
+    (:meaning "Cryptographically revoke an encrypted file record, preventing further delivery or access."))
 
-  (action :awai-drive-ontology/capture-sync-snapshot
-    (:target :awai-drive-ontology/SyncSnapshot)
+  (action :awai-drive-encrypted-file-delivery/register-device-host
+    (:target :awai-drive-encrypted-file-delivery/DeviceHost)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Generate a point-in-time snapshot of the current WNFS tree state for incremental synchronization."))
+    (:meaning "Register a new device endpoint with hardware attestation and mark it as online."))
 
-  (action :awai-drive-ontology/verify-trust-receipt
-    (:target :awai-drive-ontology/TrustReceipt)
+  (action :awai-drive-encrypted-file-delivery/verify-trust-receipt
+    (:target :awai-drive-encrypted-file-delivery/TrustReceipt)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Validate the cryptographic signature of a trust receipt against the issuer device's public key and receipt-trust configuration."))
+    (:meaning "Cryptographically verify a trust receipt and confirm its validity against the issuing device host."))
 
-  (action :awai-drive-ontology/revoke-encrypted-file
-    (:target :awai-drive-ontology/EncryptedFileRecord)
+  (action :awai-drive-encrypted-file-delivery/capture-sync-snapshot
+    (:target :awai-drive-encrypted-file-delivery/SyncSnapshot)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Cryptographically revoke access to an encrypted file, preventing further decryption by any device."))
+    (:meaning "Capture a point-in-time WNFS tree snapshot for delta synchronization across device hosts."))
 
-  (action :awai-drive-ontology/register-device-host
-    (:target :awai-drive-ontology/DeviceHost)
+  (action :awai-drive-encrypted-file-delivery/initiate-delivery
+    (:target :awai-drive-encrypted-file-delivery/DeliveryPipeline)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new device into the Awai Drive sync network with platform-specific capability attestation."))
+    (:meaning "Start a new delivery pipeline to transmit an encrypted file to a target device host."))
 
 )

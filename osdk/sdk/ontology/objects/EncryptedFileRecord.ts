@@ -1,7 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { DeviceHost } from './DeviceHost.js';
+import type { DeliveryPipeline } from './DeliveryPipeline.js';
 import type { SyncSnapshot } from './SyncSnapshot.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,7 +21,7 @@ import type {
 
 export namespace EncryptedFileRecord {
   export type PropertyKeys =
-    | 'contentHash'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -26,21 +30,27 @@ export namespace EncryptedFileRecord {
     | 'fileSizeBytes'
     | 'governanceStatus'
     | 'isRevoked'
-    | 'sealAlgorithm'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sealTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly containingSnapshot: $SingleLinkAccessor<SyncSnapshot>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly deliveryPipelines: $SingleLinkAccessor<DeliveryPipeline>;
+    readonly deviceHosts: $SingleLinkAccessor<DeviceHost>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly syncSnapshots: $SingleLinkAccessor<SyncSnapshot>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContentHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contentHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +102,21 @@ export namespace EncryptedFileRecord {
     /**
      *   property status: active
      *
-     *   display name: 'SealAlgorithm'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sealAlgorithm: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SealTimestamp'
+     */
+    readonly sealTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +159,7 @@ export interface EncryptedFileRecord extends $ObjectTypeDefinition {
     strictProps: EncryptedFileRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EncryptedFileRecord';
-    description: 'A single encrypted file stored in the WNFS (Web Native File System) tree, representing a user-owned artifact with cryptographic sealing.';
+    description: 'A sealed encrypted file artifact managed within the Awai Drive WNFS store, bound to a specific device host and trust receipt.';
     displayName: 'Encrypted File Record';
     icon: {
       type: 'blueprint';
@@ -146,13 +168,17 @@ export interface EncryptedFileRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containingSnapshot: $ObjectMetadata.Link<SyncSnapshot, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      deliveryPipelines: $ObjectMetadata.Link<DeliveryPipeline, false>;
+      deviceHosts: $ObjectMetadata.Link<DeviceHost, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      syncSnapshots: $ObjectMetadata.Link<SyncSnapshot, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +187,9 @@ export interface EncryptedFileRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContentHash'
+       *   display name: 'CanonicalTargetId'
        */
-      contentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +241,21 @@ export interface EncryptedFileRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SealAlgorithm'
+       *   display name: 'OntologyVerificationState'
        */
-      sealAlgorithm: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SealTimestamp'
+       */
+      sealTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

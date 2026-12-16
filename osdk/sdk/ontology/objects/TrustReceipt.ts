@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DeviceHost } from './DeviceHost.js';
-import type { SyncSnapshot } from './SyncSnapshot.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,33 @@ import type {
 
 export namespace TrustReceipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'expiryTimestamp'
     | 'governanceStatus'
-    | 'issuedAt'
-    | 'issuerDeviceId'
+    | 'issuedTimestamp'
     | 'isVerified'
-    | 'receiptHash'
-    | 'signatureAlgorithm'
+    | 'ontologyVerificationState'
+    | 'receiptDigest'
+    | 'repositoryAnchorId'
+    | 'trustLevel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deviceReceipts: DeviceHost.ObjectSet;
-    readonly snapshotReceipts: SyncSnapshot.ObjectSet;
+    readonly deviceHosts: DeviceHost.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,21 +71,21 @@ export namespace TrustReceipt {
     /**
      *   property status: active
      *
+     *   display name: 'ExpiryTimestamp'
+     */
+    readonly expiryTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssuedAt'
+     *   display name: 'IssuedTimestamp'
      */
-    readonly issuedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IssuerDeviceId'
-     */
-    readonly issuerDeviceId: $PropType['string'] | undefined;
+    readonly issuedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +95,27 @@ export namespace TrustReceipt {
     /**
      *   property status: active
      *
-     *   display name: 'ReceiptHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly receiptHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignatureAlgorithm'
+     *   display name: 'ReceiptDigest'
      */
-    readonly signatureAlgorithm: $PropType['string'] | undefined;
+    readonly receiptDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TrustLevel'
+     */
+    readonly trustLevel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface TrustReceipt extends $ObjectTypeDefinition {
     strictProps: TrustReceipt.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TrustReceipt';
-    description: 'A cryptographically signed receipt attesting to the integrity and provenance of a sync or delivery operation.';
+    description: 'A cryptographic receipt verifying that a device host has been validated and authorized to receive or deliver encrypted files.';
     displayName: 'Trust Receipt';
     icon: {
       type: 'blueprint';
@@ -148,19 +167,24 @@ export interface TrustReceipt extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deviceReceipts: $ObjectMetadata.Link<DeviceHost, true>;
-      snapshotReceipts: $ObjectMetadata.Link<SyncSnapshot, true>;
+      deviceHosts: $ObjectMetadata.Link<DeviceHost, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,21 +212,21 @@ export interface TrustReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExpiryTimestamp'
+       */
+      expiryTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssuedAt'
+       *   display name: 'IssuedTimestamp'
        */
-      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IssuerDeviceId'
-       */
-      issuerDeviceId: $PropertyDef<'string', 'nullable', 'single'>;
+      issuedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +236,27 @@ export interface TrustReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReceiptHash'
+       *   display name: 'OntologyVerificationState'
        */
-      receiptHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignatureAlgorithm'
+       *   display name: 'ReceiptDigest'
        */
-      signatureAlgorithm: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TrustLevel'
+       */
+      trustLevel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DeviceHost } from './DeviceHost.js';
+import type { DeliveryPipeline } from './DeliveryPipeline.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,33 @@ import type {
 
 export namespace BotProfile {
   export type PropertyKeys =
+    | 'activationTimestamp'
     | 'botName'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'cronSchedule'
+    | 'cronIntervalSeconds'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'lastRunAt'
-    | 'soulDescription'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'soulDigest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly monitoredByHost: $SingleLinkAccessor<DeviceHost>;
+    readonly deliveryPipelines: DeliveryPipeline.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActivationTimestamp'
+     */
+    readonly activationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -44,15 +53,21 @@ export namespace BotProfile {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CronSchedule'
+     *   display name: 'CronIntervalSeconds'
      */
-    readonly cronSchedule: $PropType['string'] | undefined;
+    readonly cronIntervalSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +101,21 @@ export namespace BotProfile {
     /**
      *   property status: active
      *
-     *   display name: 'LastRunAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastRunAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SoulDescription'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly soulDescription: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SoulDigest'
+     */
+    readonly soulDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface BotProfile extends $ObjectTypeDefinition {
     strictProps: BotProfile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BotProfile';
-    description: 'An automated agent profile (e.g., awai-drive bot) that performs scheduled readback checks, cron jobs, and qualification tasks.';
+    description: 'An autonomous agent profile that can initiate drive operations, manage sync snapshots, and enforce trust policies.';
     displayName: 'Bot Profile';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface BotProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      monitoredByHost: $ObjectMetadata.Link<DeviceHost, false>;
+      deliveryPipelines: $ObjectMetadata.Link<DeliveryPipeline, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActivationTimestamp'
+       */
+      activationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,15 +194,21 @@ export interface BotProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CronSchedule'
+       *   display name: 'CronIntervalSeconds'
        */
-      cronSchedule: $PropertyDef<'string', 'nullable', 'single'>;
+      cronIntervalSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +242,21 @@ export interface BotProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastRunAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SoulDescription'
+       *   display name: 'RepositoryAnchorId'
        */
-      soulDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SoulDigest'
+       */
+      soulDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

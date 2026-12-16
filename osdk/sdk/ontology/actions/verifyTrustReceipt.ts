@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyTrustReceipt {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,23 +41,23 @@ export namespace verifyTrustReceipt {
       nullable: false;
       type: 'string';
     };
+    expiryTimestamp: {
+      displayName: 'ExpiryTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    issuedAt: {
-      displayName: 'IssuedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    issuerDeviceId: {
-      displayName: 'IssuerDeviceId';
+    issuedTimestamp: {
+      displayName: 'IssuedTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     isVerified: {
       displayName: 'IsVerified';
@@ -59,16 +65,28 @@ export namespace verifyTrustReceipt {
       nullable: true;
       type: 'boolean';
     };
-    receiptHash: {
-      displayName: 'ReceiptHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    receiptDigest: {
+      displayName: 'ReceiptDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    signatureAlgorithm: {
-      displayName: 'SignatureAlgorithm';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    trustLevel: {
+      displayName: 'TrustLevel';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,9 +104,11 @@ export namespace verifyTrustReceipt {
   };
 
   /**
-   * Validate the cryptographic signature of a trust receipt against the issuer device's public key and receipt-trust configuration.
+   * Cryptographically verify a trust receipt and confirm its validity against the issuing device host.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,17 +117,21 @@ export namespace verifyTrustReceipt {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly expiryTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly issuedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly issuerDeviceId: ActionParam.PrimitiveType<'string'>;
+    readonly issuedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly receiptHash: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly signatureAlgorithm: ActionParam.PrimitiveType<'string'>;
+    readonly receiptDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly trustLevel?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace verifyTrustReceipt {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Validate the cryptographic signature of a trust receipt against the issuer device's public key and receipt-trust configuration.
+     * Cryptographically verify a trust receipt and confirm its validity against the issuing device host.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyTrustReceipt.Params,
@@ -132,29 +156,32 @@ export namespace verifyTrustReceipt {
 }
 
 /**
- * Validate the cryptographic signature of a trust receipt against the issuer device's public key and receipt-trust configuration.
+ * Cryptographically verify a trust receipt and confirm its validity against the issuing device host.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} expiryTimestamp
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [issuedAt]
- * @param {ActionParam.PrimitiveType<"string">} issuerDeviceId
+ * @param {ActionParam.PrimitiveType<"timestamp">} issuedTimestamp
  * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"string">} receiptHash
- * @param {ActionParam.PrimitiveType<"string">} signatureAlgorithm
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} receiptDigest
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [trustLevel]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface verifyTrustReceipt extends ActionDefinition<verifyTrustReceipt.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyTrustReceipt';
-    description: "Validate the cryptographic signature of a trust receipt against the issuer device's public key and receipt-trust configuration.";
+    description: 'Cryptographically verify a trust receipt and confirm its validity against the issuing device host.';
     displayName: 'Verify Trust Receipt';
     modifiedEntities: {
       TrustReceipt: {

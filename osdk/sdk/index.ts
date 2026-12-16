@@ -16,6 +16,8 @@ export {
   DeliveryPipeline,
   DeviceHost,
   EncryptedFileRecord,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   SyncSnapshot,
   TrustReceipt,
 } from './ontology/objects.js';

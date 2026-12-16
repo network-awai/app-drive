@@ -2,7 +2,7 @@
   "actionTypes": {
     "capture-sync-snapshot": {
       "apiName": "capture-sync-snapshot",
-      "description": "Generate a point-in-time snapshot of the current WNFS tree state for incremental synchronization.",
+      "description": "Capture a point-in-time WNFS tree snapshot for delta synchronization across device hosts.",
       "displayName": "Capture Sync Snapshot",
       "operations": [
         {
@@ -11,13 +11,22 @@
         }
       ],
       "parameters": {
-        "capturedAt": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "capturedTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "CapturedAt",
-          "required": false,
+          "displayName": "CapturedTimestamp",
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -118,22 +127,40 @@
             }
           }
         },
-        "snapshotHash": {
+        "isComplete": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "SnapshotHash",
-          "required": true,
+          "displayName": "IsComplete",
+          "required": false,
           "typeClasses": []
         },
-        "sourceDeviceId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceDeviceId",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "snapshotDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SnapshotDigest",
+          "required": true,
           "typeClasses": []
         },
         "totalSizeBytes": {
@@ -142,7 +169,7 @@
           },
           "description": "",
           "displayName": "TotalSizeBytes",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +196,7 @@
     },
     "initiate-delivery": {
       "apiName": "initiate-delivery",
-      "description": "Create and start a new delivery pipeline to push an encrypted file payload to a target device host.",
+      "description": "Start a new delivery pipeline to transmit an encrypted file to a target device host.",
       "displayName": "Initiate Delivery",
       "operations": [
         {
@@ -178,21 +205,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completedTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompletedTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "deliveryStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DeliveryStatus",
           "required": true,
           "typeClasses": []
         },
@@ -276,22 +312,49 @@
             }
           }
         },
-        "initiatedAt": {
+        "initiatedTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "InitiatedAt",
+          "displayName": "InitiatedTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "isEgressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsEgressPermitted",
           "required": false,
           "typeClasses": []
         },
-        "pipelineMode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PipelineMode",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pipelineStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PipelineStatus",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "retryCount": {
@@ -301,15 +364,6 @@
           "description": "",
           "displayName": "RetryCount",
           "required": false,
-          "typeClasses": []
-        },
-        "targetDeviceId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TargetDeviceId",
-          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,7 +390,7 @@
     },
     "register-device-host": {
       "apiName": "register-device-host",
-      "description": "Register a new device into the Awai Drive sync network with platform-specific capability attestation.",
+      "description": "Register a new device endpoint with hardware attestation and mark it as online.",
       "displayName": "Register Device Host",
       "operations": [
         {
@@ -345,13 +399,22 @@
         }
       ],
       "parameters": {
-        "appVersion": {
+        "attestationScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "AttestationScore",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AppVersion",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -461,22 +524,40 @@
           "required": false,
           "typeClasses": []
         },
-        "lastSyncedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastSyncedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "platform": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Platform",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "platformType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PlatformType",
           "required": true,
+          "typeClasses": []
+        },
+        "registrationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegistrationTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,7 +584,7 @@
     },
     "revoke-encrypted-file": {
       "apiName": "revoke-encrypted-file",
-      "description": "Cryptographically revoke access to an encrypted file, preventing further decryption by any device.",
+      "description": "Cryptographically revoke an encrypted file record, preventing further delivery or access.",
       "displayName": "Revoke Encrypted File",
       "operations": [
         {
@@ -512,13 +593,13 @@
         }
       ],
       "parameters": {
-        "contentHash": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContentHash",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -637,13 +718,31 @@
           "required": false,
           "typeClasses": []
         },
-        "sealAlgorithm": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SealAlgorithm",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sealTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SealTimestamp",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,7 +769,7 @@
     },
     "seal-encrypted-file": {
       "apiName": "seal-encrypted-file",
-      "description": "Apply cryptographic sealing to a file record using passkey or device-bound key material, producing a sealed EncryptedFileRecord.",
+      "description": "Seal a plaintext file into an encrypted artifact with a validation digest and mark it as non-revoked.",
       "displayName": "Seal Encrypted File",
       "operations": [
         {
@@ -679,13 +778,13 @@
         }
       ],
       "parameters": {
-        "contentHash": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContentHash",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -804,13 +903,31 @@
           "required": false,
           "typeClasses": []
         },
-        "sealAlgorithm": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SealAlgorithm",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sealTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SealTimestamp",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -837,7 +954,7 @@
     },
     "verify-trust-receipt": {
       "apiName": "verify-trust-receipt",
-      "description": "Validate the cryptographic signature of a trust receipt against the issuer device's public key and receipt-trust configuration.",
+      "description": "Cryptographically verify a trust receipt and confirm its validity against the issuing device host.",
       "displayName": "Verify Trust Receipt",
       "operations": [
         {
@@ -846,6 +963,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -899,6 +1025,15 @@
               }
             }
           }
+        },
+        "expiryTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ExpiryTimestamp",
+          "required": true,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -944,40 +1079,49 @@
           "required": false,
           "typeClasses": []
         },
-        "issuedAt": {
+        "issuedTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "IssuedAt",
+          "displayName": "IssuedTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "issuerDeviceId": {
+        "receiptDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "IssuerDeviceId",
+          "displayName": "ReceiptDigest",
           "required": true,
           "typeClasses": []
         },
-        "receiptHash": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReceiptHash",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
-        "signatureAlgorithm": {
+        "trustLevel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SignatureAlgorithm",
-          "required": true,
+          "displayName": "TrustLevel",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -1005,117 +1149,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-drive under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BotProfile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1124,12 +1260,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "monitoredByHost",
-          "cardinality": "ONE",
-          "displayName": "monitoredByHost",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DeviceHost.monitors-bot-profile.BotProfile",
-          "objectTypeApiName": "DeviceHost",
+          "apiName": "deliveryPipelines",
+          "cardinality": "MANY",
+          "displayName": "deliveryPipelines",
+          "linkTypeRid": "ri.BotProfile.bot-profile-manages-delivery-pipeline.DeliveryPipeline",
+          "objectTypeApiName": "DeliveryPipeline",
           "status": "ACTIVE"
         }
       ],
@@ -1137,7 +1272,7 @@
         "aliases": [],
         "apiName": "BotProfile",
         "datasources": [],
-        "description": "An automated agent profile (e.g., awai-drive bot) that performs scheduled readback checks, cron jobs, and qualification tasks.",
+        "description": "An autonomous agent profile that can initiate drive operations, manage sync snapshots, and enforce trust policies.",
         "displayName": "Bot Profile",
         "icon": {
           "color": "#2D72D2",
@@ -1147,12 +1282,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "activationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ActivationTimestamp",
+            "rid": "ri.BotProfile.activationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "botName": {
             "dataType": {
               "type": "string"
             },
             "displayName": "BotName",
             "rid": "ri.BotProfile.botName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BotProfile.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1171,12 +1330,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cronSchedule": {
+          "cronIntervalSeconds": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "CronSchedule",
-            "rid": "ri.BotProfile.cronSchedule",
+            "displayName": "CronIntervalSeconds",
+            "rid": "ri.BotProfile.cronIntervalSeconds",
             "status": {
               "type": "active"
             },
@@ -1243,24 +1402,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastRunAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastRunAt",
-            "rid": "ri.BotProfile.lastRunAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BotProfile.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "soulDescription": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SoulDescription",
-            "rid": "ri.BotProfile.soulDescription",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BotProfile.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "soulDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SoulDigest",
+            "rid": "ri.BotProfile.soulDigest",
             "status": {
               "type": "active"
             },
@@ -1301,7 +1472,7 @@
     "DeliveryPipeline": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1310,11 +1481,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "deviceDeliveries",
+          "apiName": "encryptedFileRecords",
           "cardinality": "MANY",
-          "displayName": "deviceDeliveries",
-          "linkTypeRid": "ri.DeliveryPipeline.delivers-to-device.DeviceHost",
-          "objectTypeApiName": "DeviceHost",
+          "displayName": "encryptedFileRecords",
+          "linkTypeRid": "ri.DeliveryPipeline.delivery-pipeline-targets-encrypted-file.EncryptedFileRecord",
+          "objectTypeApiName": "EncryptedFileRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "botProfiles",
+          "cardinality": "ONE",
+          "displayName": "botProfiles",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.BotProfile.bot-profile-manages-delivery-pipeline.DeliveryPipeline",
+          "objectTypeApiName": "BotProfile",
           "status": "ACTIVE"
         }
       ],
@@ -1322,7 +1502,7 @@
         "aliases": [],
         "apiName": "DeliveryPipeline",
         "datasources": [],
-        "description": "A configured pipeline responsible for delivering encrypted file payloads to target devices via browser or local IPC.",
+        "description": "An orchestration record tracking the end-to-end delivery of an encrypted file from source to destination device host.",
         "displayName": "Delivery Pipeline",
         "icon": {
           "color": "#2D72D2",
@@ -1332,24 +1512,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.DeliveryPipeline.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DeliveryPipeline.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "deliveryStatus": {
+          "completedTimestamp": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DeliveryStatus",
-            "rid": "ri.DeliveryPipeline.deliveryStatus",
+            "displayName": "CompletedTimestamp",
+            "rid": "ri.DeliveryPipeline.completedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.DeliveryPipeline.createdAt",
             "status": {
               "type": "active"
             },
@@ -1404,24 +1596,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "initiatedAt": {
+          "initiatedTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "InitiatedAt",
-            "rid": "ri.DeliveryPipeline.initiatedAt",
+            "displayName": "InitiatedTimestamp",
+            "rid": "ri.DeliveryPipeline.initiatedTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pipelineMode": {
+          "isEgressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsEgressPermitted",
+            "rid": "ri.DeliveryPipeline.isEgressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PipelineMode",
-            "rid": "ri.DeliveryPipeline.pipelineMode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DeliveryPipeline.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pipelineStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PipelineStatus",
+            "rid": "ri.DeliveryPipeline.pipelineStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DeliveryPipeline.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1434,18 +1662,6 @@
             },
             "displayName": "RetryCount",
             "rid": "ri.DeliveryPipeline.retryCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "targetDeviceId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TargetDeviceId",
-            "rid": "ri.DeliveryPipeline.targetDeviceId",
             "status": {
               "type": "active"
             },
@@ -1486,7 +1702,7 @@
     "DeviceHost": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1495,29 +1711,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "deliveryPipelines",
-          "cardinality": "ONE",
-          "displayName": "deliveryPipelines",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DeliveryPipeline.delivers-to-device.DeviceHost",
-          "objectTypeApiName": "DeliveryPipeline",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "issuingDevice",
-          "cardinality": "ONE",
-          "displayName": "issuingDevice",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.TrustReceipt.issued-by-device.DeviceHost",
-          "objectTypeApiName": "TrustReceipt",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "hostBotProfiles",
+          "apiName": "encryptedFileRecords",
           "cardinality": "MANY",
-          "displayName": "hostBotProfiles",
-          "linkTypeRid": "ri.DeviceHost.monitors-bot-profile.BotProfile",
-          "objectTypeApiName": "BotProfile",
+          "displayName": "encryptedFileRecords",
+          "linkTypeRid": "ri.DeviceHost.device-hosts-encrypted-file.EncryptedFileRecord",
+          "objectTypeApiName": "EncryptedFileRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "trustReceipts",
+          "cardinality": "ONE",
+          "displayName": "trustReceipts",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.TrustReceipt.trust-receipt-verifies-device-host.DeviceHost",
+          "objectTypeApiName": "TrustReceipt",
           "status": "ACTIVE"
         }
       ],
@@ -1525,7 +1732,7 @@
         "aliases": [],
         "apiName": "DeviceHost",
         "datasources": [],
-        "description": "A registered device (desktop, mobile, or browser) that participates in the Awai Drive sync and delivery network.",
+        "description": "A registered device endpoint capable of hosting encrypted file delivery, identified by platform and hardware attestation.",
         "displayName": "Device Host",
         "icon": {
           "color": "#2D72D2",
@@ -1535,12 +1742,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "appVersion": {
+          "attestationScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "AttestationScore",
+            "rid": "ri.DeviceHost.attestationScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AppVersion",
-            "rid": "ri.DeviceHost.appVersion",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DeviceHost.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1631,24 +1850,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastSyncedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastSyncedAt",
-            "rid": "ri.DeviceHost.lastSyncedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DeviceHost.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "platform": {
+          "platformType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Platform",
-            "rid": "ri.DeviceHost.platform",
+            "displayName": "PlatformType",
+            "rid": "ri.DeviceHost.platformType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.DeviceHost.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DeviceHost.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1689,7 +1932,7 @@
     "EncryptedFileRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1698,12 +1941,48 @@
       },
       "linkTypes": [
         {
-          "apiName": "containingSnapshot",
+          "apiName": "deviceHosts",
           "cardinality": "ONE",
-          "displayName": "containingSnapshot",
+          "displayName": "deviceHosts",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SyncSnapshot.contains-encrypted-file.EncryptedFileRecord",
+          "linkTypeRid": "ri.DeviceHost.device-hosts-encrypted-file.EncryptedFileRecord",
+          "objectTypeApiName": "DeviceHost",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "deliveryPipelines",
+          "cardinality": "ONE",
+          "displayName": "deliveryPipelines",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DeliveryPipeline.delivery-pipeline-targets-encrypted-file.EncryptedFileRecord",
+          "objectTypeApiName": "DeliveryPipeline",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "syncSnapshots",
+          "cardinality": "ONE",
+          "displayName": "syncSnapshots",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SyncSnapshot.sync-snapshot-contains-encrypted-file.EncryptedFileRecord",
           "objectTypeApiName": "SyncSnapshot",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.awai-drive-encrypted-file-delivery-to-repository-anchor.EncryptedFileRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.awai-drive-encrypted-file-delivery-to-canonical-parent.EncryptedFileRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1711,7 +1990,7 @@
         "aliases": [],
         "apiName": "EncryptedFileRecord",
         "datasources": [],
-        "description": "A single encrypted file stored in the WNFS (Web Native File System) tree, representing a user-owned artifact with cryptographic sealing.",
+        "description": "A sealed encrypted file artifact managed within the Awai Drive WNFS store, bound to a specific device host and trust receipt.",
         "displayName": "Encrypted File Record",
         "icon": {
           "color": "#2D72D2",
@@ -1721,12 +2000,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "contentHash": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContentHash",
-            "rid": "ri.EncryptedFileRecord.contentHash",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EncryptedFileRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1829,12 +2108,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sealAlgorithm": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SealAlgorithm",
-            "rid": "ri.EncryptedFileRecord.sealAlgorithm",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EncryptedFileRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EncryptedFileRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sealTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SealTimestamp",
+            "rid": "ri.EncryptedFileRecord.sealTimestamp",
             "status": {
               "type": "active"
             },
@@ -1875,7 +2178,7 @@
     "SyncSnapshot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1884,20 +2187,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "snapshotFiles",
+          "apiName": "encryptedFileRecords",
           "cardinality": "MANY",
-          "displayName": "snapshotFiles",
-          "linkTypeRid": "ri.SyncSnapshot.contains-encrypted-file.EncryptedFileRecord",
+          "displayName": "encryptedFileRecords",
+          "linkTypeRid": "ri.SyncSnapshot.sync-snapshot-contains-encrypted-file.EncryptedFileRecord",
           "objectTypeApiName": "EncryptedFileRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "producingSnapshot",
-          "cardinality": "ONE",
-          "displayName": "producingSnapshot",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.TrustReceipt.produced-by-snapshot.SyncSnapshot",
-          "objectTypeApiName": "TrustReceipt",
           "status": "ACTIVE"
         }
       ],
@@ -1905,7 +2199,7 @@
         "aliases": [],
         "apiName": "SyncSnapshot",
         "datasources": [],
-        "description": "A point-in-time snapshot of the WNFS tree state used for incremental or full synchronization between devices.",
+        "description": "A point-in-time capture of the WNFS file tree state used for delta synchronization across device hosts.",
         "displayName": "Sync Snapshot",
         "icon": {
           "color": "#2D72D2",
@@ -1915,12 +2209,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "capturedAt": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SyncSnapshot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capturedTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "CapturedAt",
-            "rid": "ri.SyncSnapshot.capturedAt",
+            "displayName": "CapturedTimestamp",
+            "rid": "ri.SyncSnapshot.capturedTimestamp",
             "status": {
               "type": "active"
             },
@@ -1999,24 +2305,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "snapshotHash": {
+          "isComplete": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "SnapshotHash",
-            "rid": "ri.SyncSnapshot.snapshotHash",
+            "displayName": "IsComplete",
+            "rid": "ri.SyncSnapshot.isComplete",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceDeviceId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceDeviceId",
-            "rid": "ri.SyncSnapshot.sourceDeviceId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SyncSnapshot.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SyncSnapshot.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "snapshotDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SnapshotDigest",
+            "rid": "ri.SyncSnapshot.snapshotDigest",
             "status": {
               "type": "active"
             },
@@ -2069,7 +2399,7 @@
     "TrustReceipt": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2078,19 +2408,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "deviceReceipts",
+          "apiName": "deviceHosts",
           "cardinality": "MANY",
-          "displayName": "deviceReceipts",
-          "linkTypeRid": "ri.TrustReceipt.issued-by-device.DeviceHost",
+          "displayName": "deviceHosts",
+          "linkTypeRid": "ri.TrustReceipt.trust-receipt-verifies-device-host.DeviceHost",
           "objectTypeApiName": "DeviceHost",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "snapshotReceipts",
-          "cardinality": "MANY",
-          "displayName": "snapshotReceipts",
-          "linkTypeRid": "ri.TrustReceipt.produced-by-snapshot.SyncSnapshot",
-          "objectTypeApiName": "SyncSnapshot",
           "status": "ACTIVE"
         }
       ],
@@ -2098,7 +2420,7 @@
         "aliases": [],
         "apiName": "TrustReceipt",
         "datasources": [],
-        "description": "A cryptographically signed receipt attesting to the integrity and provenance of a sync or delivery operation.",
+        "description": "A cryptographic receipt verifying that a device host has been validated and authorized to receive or deliver encrypted files.",
         "displayName": "Trust Receipt",
         "icon": {
           "color": "#2D72D2",
@@ -2108,6 +2430,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TrustReceipt.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2156,6 +2490,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "expiryTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ExpiryTimestamp",
+            "rid": "ri.TrustReceipt.expiryTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -2180,48 +2526,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "issuedAt": {
+          "issuedTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "IssuedAt",
-            "rid": "ri.TrustReceipt.issuedAt",
+            "displayName": "IssuedTimestamp",
+            "rid": "ri.TrustReceipt.issuedTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "issuerDeviceId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "IssuerDeviceId",
-            "rid": "ri.TrustReceipt.issuerDeviceId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TrustReceipt.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "receiptHash": {
+          "receiptDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReceiptHash",
-            "rid": "ri.TrustReceipt.receiptHash",
+            "displayName": "ReceiptDigest",
+            "rid": "ri.TrustReceipt.receiptDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signatureAlgorithm": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SignatureAlgorithm",
-            "rid": "ri.TrustReceipt.signatureAlgorithm",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TrustReceipt.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "trustLevel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TrustLevel",
+            "rid": "ri.TrustReceipt.trustLevel",
             "status": {
               "type": "active"
             },
@@ -2258,54 +2616,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "awaiDriveEncryptedFileDeliveryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "awaiDriveEncryptedFileDeliveryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.awai-drive-encrypted-file-delivery-to-repository-anchor.EncryptedFileRecord",
+          "objectTypeApiName": "EncryptedFileRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "awaiDriveEncryptedFileDeliveryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "awaiDriveEncryptedFileDeliveryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.awai-drive-encrypted-file-delivery-to-canonical-parent.EncryptedFileRecord",
+          "objectTypeApiName": "EncryptedFileRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppDrive",
-    "description": "Ontology for the Awai Drive encrypted file-sync system covering WNFS storage, device hosts, delivery pipelines, and trust receipts.",
-    "displayName": "Awai Drive Ontology",
+    "description": "Ontology for encrypted file lifecycle management, device trust, and delivery pipelines in the Awai Drive distributed file system.",
+    "displayName": "Awai Drive Encrypted File Delivery Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-app-drive-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
