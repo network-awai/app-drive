@@ -20,7 +20,7 @@ type Step =
   | { back: true }
   | { wait: number }
   | { waitFor: Target; timeout?: number }
-  | { shot: string };
+  | { shot: string; app?: string };
 interface Plan {
   readonly app: string;
   readonly steps: readonly Step[];
@@ -101,7 +101,7 @@ function finder(t: Target): string {
     const t = ${JSON.stringify(t)};
     const root = t.within === 'dialog' ? document.querySelector('[role=dialog]') : t.within ? [...document.querySelectorAll('[aria-label]')].find(e => e.getAttribute('aria-label') === t.within) : document;
     if (!root) return null;
-    const sel = t.role === 'input' ? 'input,textarea,select' : t.role === 'nav' ? 'nav a' : 'button,a,[role=button],input[type=checkbox],input[type=radio],label,summary';
+    const sel = t.role === 'input' ? 'input,textarea,select' : t.role === 'nav' ? 'nav a' : t.role === 'any' ? 'h1,h2,h3,p,li,span,dt,dd,button,a,label' : 'button,a,[role=button],input[type=checkbox],input[type=radio],label,summary';
     const text = (n) => n.nodeType === 3 ? n.textContent : n.nodeType === 1 && n.getAttribute('aria-hidden') !== 'true' ? [...n.childNodes].map(text).join('') : '';
     const name = (e) => (e.getAttribute('aria-label') || (e.labels && e.labels[0] && text(e.labels[0])) || text(e) || '').replace(/\\s+/g, ' ').trim();
     const all = [...root.querySelectorAll(sel)].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
@@ -119,8 +119,15 @@ async function locate(t: Target, timeout = 8000): Promise<{ x: number; y: number
   for (;;) {
     const p = await evaluate<{ x: number; y: number; dpr: number } | null>(finder(t));
     if (p) {
-      await sleep(250); // let scrollIntoView settle, then measure again
-      const q = (await evaluate<{ x: number; y: number; dpr: number } | null>(finder(t))) ?? p;
+      // Wait until the element stops moving (scrolling, keyboard closing).
+      let q = p;
+      for (let i = 0; i < 8; i++) {
+        await sleep(300);
+        const r = (await evaluate<{ x: number; y: number; dpr: number } | null>(finder(t))) ?? q;
+        const still = Math.abs(r.x - q.x) < 1 && Math.abs(r.y - q.y) < 1;
+        q = r;
+        if (still) break;
+      }
       const top = webViewTop();
       return { x: Math.round(q.x * q.dpr), y: Math.round(q.y * q.dpr + top) };
     }
@@ -143,7 +150,21 @@ function webViewTop(): number {
 
 // ---------- steps ----------
 
+/** Brings this app back to the front if something else took it (shared VM). */
+async function front(app = plan.app): Promise<void> {
+  if (!/^network\.awai\.[a-z]+$/.test(app)) throw Error("not an Awai package: " + app);
+  for (let i = 0; i < 5; i++) {
+    const top = adb("shell", "dumpsys", "activity", "activities").split("\n").find((l) => l.includes("topResumedActivity")) ?? "";
+    if (top.includes(app + "/")) return;
+    note(`front: ${top.trim().slice(0, 120)}`);
+    adb("shell", "am", "start", "--user", user, "-n", `${app}/.MainActivity`);
+    await sleep(1200);
+  }
+  throw Error("could not bring the app to the front");
+}
+
 let shots = 0;
+let lastTap: Target | null = null;
 async function run(step: Step): Promise<void> {
   if ("launch" in step) {
     const extras = Object.entries(step.extras ?? {}).flatMap(([k, v]) => ["--es", k, v]);
@@ -153,16 +174,19 @@ async function run(step: Step): Promise<void> {
     await connect();
     note(`launch ${step.launch}`);
   } else if ("tap" in step) {
+    await front();
     const p = await locate(step.tap);
     adb("shell", "input", "tap", String(p.x), String(p.y));
     note(`tap ${JSON.stringify(step.tap)} @${p.x},${p.y}`);
+    lastTap = step.tap;
     await sleep(900);
   } else if ("type" in step) {
+    await front();
     const p = await locate({ ...step.into, role: "input" });
     adb("shell", "input", "tap", String(p.x), String(p.y));
     await sleep(400);
     await cdp("Input.insertText", { text: step.type });
-    adb("shell", "input", "keyevent", "111"); // hide the keyboard (ESCAPE closes the IME, not the dialog)
+    await evaluate("document.activeElement && document.activeElement.blur && document.activeElement.blur()"); // hide the keyboard; Escape would close a dialog
     note(`type ${JSON.stringify(step.type)} into ${JSON.stringify(step.into)}`);
     await sleep(600);
   } else if ("select" in step) {
@@ -171,15 +195,27 @@ async function run(step: Step): Promise<void> {
     note(`select ${step.select}`);
     await sleep(600);
   } else if ("back" in step) {
+    await front();
     adb("shell", "input", "keyevent", "4");
     note("back");
     await sleep(900);
   } else if ("wait" in step) {
     await sleep(step.wait);
   } else if ("waitFor" in step) {
-    await locate(step.waitFor, step.timeout ?? 10000);
+    try {
+      await locate({ role: "any", ...step.waitFor }, step.timeout ?? 10000);
+    } catch (err) {
+      // On the shared VM another app can take the front for a moment and
+      // swallow a tap; repeat the previous tap once before giving up.
+      if (!lastTap) throw err;
+      note(`retry ${JSON.stringify(lastTap)}`);
+      await run({ tap: lastTap });
+      await locate({ role: "any", ...step.waitFor }, step.timeout ?? 10000);
+    }
     note(`saw ${JSON.stringify(step.waitFor)}`);
   } else if ("shot" in step) {
+    await front(step.app); // a cross-app jump expects the other app in front
+    await sleep(300);
     const name = `${String(++shots).padStart(2, "0")}-${step.shot}.png`;
     const png = execFileSync("adb", ["-s", serial, "exec-out", "screencap", "-p"]);
     writeFileSync(resolve(outDir, name), png);
@@ -190,6 +226,7 @@ async function run(step: Step): Promise<void> {
 let failed: unknown = null;
 for (const step of plan.steps) {
   try {
+    if (!("tap" in step) && !("waitFor" in step)) lastTap = null;
     await run(step);
   } catch (err) {
     failed = err;

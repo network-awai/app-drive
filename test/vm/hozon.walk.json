@@ -250,7 +250,7 @@
   },
   {
    "tap": {
-    "text": "ドライブ"
+    "label": "Drive"
    }
   },
   {
@@ -275,7 +275,8 @@
    "wait": 3000
   },
   {
-   "shot": "cross-app-shashin"
+   "shot": "cross-app-shashin",
+   "app": "network.awai.shashin"
   }
  ]
 }

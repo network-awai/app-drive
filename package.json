@@ -17,7 +17,8 @@
     "test": "pnpm run typecheck && pnpm run test:unit",
     "build:android": "pnpm run build:vault && pnpm run build && pnpm --dir tauri exec tauri android build --apk --target x86_64 --target aarch64",
     "build:vault": "pnpm --dir tauri run build",
-    "ci": "node scripts/ci.mts"
+    "ci": "node scripts/ci.mts",
+    "vm:walk": "node test/vm/walk.mts"
   },
   "dependencies": {
     "@osdk/api": "2.101.0",
