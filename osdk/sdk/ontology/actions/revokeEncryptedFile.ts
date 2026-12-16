@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeEncryptedFile {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    contentHash: {
-      displayName: 'ContentHash';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -65,11 +65,23 @@ export namespace revokeEncryptedFile {
       nullable: true;
       type: 'boolean';
     };
-    sealAlgorithm: {
-      displayName: 'SealAlgorithm';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sealTimestamp: {
+      displayName: 'SealTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +98,10 @@ export namespace revokeEncryptedFile {
   };
 
   /**
-   * Cryptographically revoke access to an encrypted file, preventing further decryption by any device.
+   * Cryptographically revoke an encrypted file record, preventing further delivery or access.
    */
   export interface Params {
-    readonly contentHash: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,7 +119,11 @@ export namespace revokeEncryptedFile {
 
     readonly isRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sealAlgorithm?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sealTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace revokeEncryptedFile {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Cryptographically revoke access to an encrypted file, preventing further decryption by any device.
+     * Cryptographically revoke an encrypted file record, preventing further delivery or access.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeEncryptedFile.Params,
@@ -132,13 +148,13 @@ export namespace revokeEncryptedFile {
 }
 
 /**
- * Cryptographically revoke access to an encrypted file, preventing further decryption by any device.
+ * Cryptographically revoke an encrypted file record, preventing further delivery or access.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} contentHash
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
@@ -147,14 +163,16 @@ export namespace revokeEncryptedFile {
  * @param {ActionParam.PrimitiveType<"integer">} fileSizeBytes
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
- * @param {ActionParam.PrimitiveType<"string">} [sealAlgorithm]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} sealTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokeEncryptedFile extends ActionDefinition<revokeEncryptedFile.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeEncryptedFile';
-    description: 'Cryptographically revoke access to an encrypted file, preventing further decryption by any device.';
+    description: 'Cryptographically revoke an encrypted file record, preventing further delivery or access.';
     displayName: 'Revoke Encrypted File';
     modifiedEntities: {
       EncryptedFileRecord: {

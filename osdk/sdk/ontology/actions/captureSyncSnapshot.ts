@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace captureSyncSnapshot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capturedAt: {
-      displayName: 'CapturedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    capturedTimestamp: {
+      displayName: 'CapturedTimestamp';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
     };
     createdAt: {
@@ -53,22 +59,34 @@ export namespace captureSyncSnapshot {
       nullable: false;
       type: 'string';
     };
-    snapshotHash: {
-      displayName: 'SnapshotHash';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    sourceDeviceId: {
-      displayName: 'SourceDeviceId';
+    isComplete: {
+      displayName: 'IsComplete';
       multiplicity: false;
       nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    snapshotDigest: {
+      displayName: 'SnapshotDigest';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     totalSizeBytes: {
       displayName: 'TotalSizeBytes';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
     };
     updatedAt: {
@@ -86,10 +104,12 @@ export namespace captureSyncSnapshot {
   };
 
   /**
-   * Generate a point-in-time snapshot of the current WNFS tree state for incremental synchronization.
+   * Capture a point-in-time WNFS tree snapshot for delta synchronization across device hosts.
    */
   export interface Params {
-    readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capturedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +123,15 @@ export namespace captureSyncSnapshot {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly snapshotHash: ActionParam.PrimitiveType<'string'>;
+    readonly isComplete?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sourceDeviceId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly totalSizeBytes: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly snapshotDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly totalSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace captureSyncSnapshot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Generate a point-in-time snapshot of the current WNFS tree state for incremental synchronization.
+     * Capture a point-in-time WNFS tree snapshot for delta synchronization across device hosts.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureSyncSnapshot.Params,
@@ -132,29 +156,32 @@ export namespace captureSyncSnapshot {
 }
 
 /**
- * Generate a point-in-time snapshot of the current WNFS tree state for incremental synchronization.
+ * Capture a point-in-time WNFS tree snapshot for delta synchronization across device hosts.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} capturedTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"integer">} fileCount
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} snapshotHash
- * @param {ActionParam.PrimitiveType<"string">} [sourceDeviceId]
- * @param {ActionParam.PrimitiveType<"integer">} totalSizeBytes
+ * @param {ActionParam.PrimitiveType<"boolean">} [isComplete]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} snapshotDigest
+ * @param {ActionParam.PrimitiveType<"integer">} [totalSizeBytes]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface captureSyncSnapshot extends ActionDefinition<captureSyncSnapshot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureSyncSnapshot';
-    description: 'Generate a point-in-time snapshot of the current WNFS tree state for incremental synchronization.';
+    description: 'Capture a point-in-time WNFS tree snapshot for delta synchronization across device hosts.';
     displayName: 'Capture Sync Snapshot';
     modifiedEntities: {
       SyncSnapshot: {
