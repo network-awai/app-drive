@@ -1,10 +1,10 @@
-; Markdown Documentation OaC Manifest for network-awai/app-drive
+; Markdown Documentation OaC Manifest for network-awai/app-hozon
 ; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
 
 (ontology network.awai.awaidriveencryptedfiledelivery.docs
   (:version 1)
   (:schema-version "kotoba/oac/v1")
-  (:authority "network-awai/app-drive")
+  (:authority "network-awai/app-hozon")
   (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
   (:md-count 30)
   (:full-text-held false)

@@ -1,7 +1,7 @@
-export const REPO_FULL_NAME = "network-awai/app-drive" as const;
-export const ONTOLOGY_RID = "ri.ontology.main.ontology.network-awai-app-drive-v1" as const;
+export const REPO_FULL_NAME = "network-awai/app-hozon" as const;
+export const ONTOLOGY_RID = "ri.ontology.main.ontology.network-awai-app-hozon-v1" as const;
 export const ONTOLOGY_NAMESPACE = "network.awai.awaidriveencryptedfiledelivery" as const;
-export const ONTOLOGY_API_NAME = "networkAwaiAppDrive" as const;
+export const ONTOLOGY_API_NAME = "networkAwaiAppHozon" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Awai Drive Encrypted File Delivery Ontology" as const;
 export const ONTOLOGY_SUMMARY = "Ontology for encrypted file lifecycle management, device trust, and delivery pipelines in the Awai Drive distributed file system." as const;
 export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;

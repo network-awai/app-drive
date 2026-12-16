@@ -1,4 +1,4 @@
-;; app-drive — itonami（dapp）の aiueos アプリ記述子（notes.edn 形）。
+;; app-hozon — itonami（dapp）の aiueos アプリ記述子（notes.edn 形）。
 ;; 判定コアは aiueos/drive_trash.cljk（一覧可視性・更新競合・patch 白名单）。
 ;; 正本は lg/clj/lg_drive/handlers.cljk（storage-agnostic、SSoT）。pure（:effects #{}）。
 {:aiueos/component :app/drive-trash

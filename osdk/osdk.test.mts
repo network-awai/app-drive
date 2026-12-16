@@ -7,7 +7,7 @@ import { computeValidationDigest, createDomainOsdkRuntime, getSchemaSummary } fr
 
 const osdkDir = import.meta.dirname;
 
-describe("network-awai/app-drive Palantir OSDK & Kotoba OaC", () => {
+describe("network-awai/app-hozon Palantir OSDK & Kotoba OaC", () => {
   it("matches compiled ontology IR, generated SDK manifest, and Kotoba OaC companion", () => {
     const manifest = JSON.parse(readFileSync(join(osdkDir, "sdk-manifest.json"), "utf8")) as {
       ontologyRid: string;

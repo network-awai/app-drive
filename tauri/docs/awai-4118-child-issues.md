@@ -11,29 +11,29 @@
 
 | # | 提案する title | repo | gate | 依存 |
 |---|---|---|---|---|
-| 1 | Drive host の骨格: `(lineage, instance)` 別の単一インスタンスと `awai-disk-core` の独占 link | app-drive | none | — |
-| 2 | IPC schema v1 と OS 別 transport | app-drive | none | 1 |
-| 3 | peer 認証、client の namespace / quota、cross-client の pin 保護 | app-drive | none | 2 |
-| 4 | `request-id` の冪等性と `get-commit-status` | app-drive | none | 2, 3 |
-| 5 | OS 統合アダプタ（File Provider / DocumentsProvider / WinFsp / FUSE） | app-drive | none | 2, 3 |
-| 6 | Portable-USB の container v3（D8）の実装 | apex（`awai-disk-format.md`）+ app-drive | external crypto review | `awai-disk-format.md`（main、#381・#382） |
-| 7 | OOB ペアリング、portable custody export、監査 record | app-drive | owner decision（鍵操作） | 6 |
-| 8 | forest root のローテーション、copy 移行、drill | app-drive + app-itonami-yataverse | owner decision（鍵操作） | 6, 10 |
-| 9 | §4.8 の namespace closure の退避、repack、Stage 1 | app-drive | none | P0, W1, W2, W3, D1, D2, 19 |
-| 10 | 検証役の連携と Stage 2 の受入（R2 以上、`observedAt` / `validUntil`、version 指定の Object Lock） | app-drive + app-itonami-yataverse | owner decision（検証役の運用主体） | 9, 23, 受領証 S1、lease |
+| 1 | Drive host の骨格: `(lineage, instance)` 別の単一インスタンスと `awai-disk-core` の独占 link | app-hozon | none | — |
+| 2 | IPC schema v1 と OS 別 transport | app-hozon | none | 1 |
+| 3 | peer 認証、client の namespace / quota、cross-client の pin 保護 | app-hozon | none | 2 |
+| 4 | `request-id` の冪等性と `get-commit-status` | app-hozon | none | 2, 3 |
+| 5 | OS 統合アダプタ（File Provider / DocumentsProvider / WinFsp / FUSE） | app-hozon | none | 2, 3 |
+| 6 | Portable-USB の container v3（D8）の実装 | apex（`awai-disk-format.md`）+ app-hozon | external crypto review | `awai-disk-format.md`（main、#381・#382） |
+| 7 | OOB ペアリング、portable custody export、監査 record | app-hozon | owner decision（鍵操作） | 6 |
+| 8 | forest root のローテーション、copy 移行、drill | app-hozon + app-itonami-yataverse | owner decision（鍵操作） | 6, 10 |
+| 9 | §4.8 の namespace closure の退避、repack、Stage 1 | app-hozon | none | P0, W1, W2, W3, D1, D2, 19 |
+| 10 | 検証役の連携と Stage 2 の受入（R2 以上、`observedAt` / `validUntil`、version 指定の Object Lock） | app-hozon + app-itonami-yataverse | owner decision（検証役の運用主体） | 9, 23, 受領証 S1、lease |
 | 11 | P6 の bounded batch 同意（shared runtime の canonical broker） | shared runtime | owner decision（既定の N / B・期限） | — |
-| 12 | client 側の古い `base-epoch` の commit 拒否 | app-drive | none | 15 |
-| 13 | P0 の測定を 3 OS で実施 | app-drive + apex | none | — |
-| 14 | 2 製品構成の UI/UX（Gamen が所有。ここは cross-ref のみ） | app-drive（UI） | none | 1, 2, 3 |
+| 12 | client 側の古い `base-epoch` の commit 拒否 | app-hozon | none | 15 |
+| 13 | P0 の測定を 3 OS で実施 | app-hozon + apex | none | — |
+| 14 | 2 製品構成の UI/UX（Gamen が所有。ここは cross-ref のみ） | app-hozon（UI） | none | 1, 2, 3 |
 | 15 | サーバ commit の単調 epoch と `base-epoch` の設計 | app-itonami-yataverse | owner decision | — |
-| 16 | FS probe と FLUSH 等級 A〜C の実装 | app-drive | none | 1 |
-| 17 | USB の抜挿・safe-eject・`degraded-pack-absent`・交換 | app-drive | none | 1, 16 |
-| 18 | 端末 high-water の永続化 | app-drive | none | 1 |
-| 19 | namespace closure の置き場（Local-Meta は内蔵 meta、Portable は container） | app-drive | none | `awai-disk-format.md`（main） |
-| 20 | device floor の `no-space` と quota 台帳 | app-drive | none | 1 |
-| 21 | OS の backup / 索引からの除外 | app-drive | none | 1 |
-| 22 | P6 の大規模退避 grant と Stage 3 の無人 LRU | shared runtime + app-drive | owner decision（既定の N / B） | 10, 11 |
-| 23 | quota と 12 MiB transport 上限の引き上げ | app-drive + app-itonami-yataverse | owner decision（引き上げ） | 20, W4 |
+| 16 | FS probe と FLUSH 等級 A〜C の実装 | app-hozon | none | 1 |
+| 17 | USB の抜挿・safe-eject・`degraded-pack-absent`・交換 | app-hozon | none | 1, 16 |
+| 18 | 端末 high-water の永続化 | app-hozon | none | 1 |
+| 19 | namespace closure の置き場（Local-Meta は内蔵 meta、Portable は container） | app-hozon | none | `awai-disk-format.md`（main） |
+| 20 | device floor の `no-space` と quota 台帳 | app-hozon | none | 1 |
+| 21 | OS の backup / 索引からの除外 | app-hozon | none | 1 |
+| 22 | P6 の大規模退避 grant と Stage 3 の無人 LRU | shared runtime + app-hozon | owner decision（既定の N / B） | 10, 11 |
+| 23 | quota と 12 MiB transport 上限の引き上げ | app-hozon + app-itonami-yataverse | owner decision（引き上げ） | 20, W4 |
 
 計 23 件。
 

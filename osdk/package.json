@@ -6,7 +6,7 @@
   "engines": {
     "node": ">=22.18 <25"
   },
-  "description": "Palantir Foundry OSDK & Kotoba OaC package for network-awai/app-drive (Awai Drive Encrypted File Delivery Ontology) under ADR-2608130100 and ADR-0093.",
+  "description": "Palantir Foundry OSDK & Kotoba OaC package for network-awai/app-hozon (Awai Drive Encrypted File Delivery Ontology) under ADR-2608130100 and ADR-0093.",
   "crossOntologyLinks": true,
   "verificationState": "confirmed",
   "scripts": {

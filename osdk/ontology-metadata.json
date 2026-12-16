@@ -2745,10 +2745,10 @@
     }
   },
   "ontology": {
-    "apiName": "networkAwaiAppDrive",
+    "apiName": "networkAwaiAppHozon",
     "description": "Ontology for encrypted file lifecycle management, device trust, and delivery pipelines in the Awai Drive distributed file system.",
     "displayName": "Awai Drive Encrypted File Delivery Ontology",
-    "rid": "ri.ontology.main.ontology.network-awai-app-drive-v1"
+    "rid": "ri.ontology.main.ontology.network-awai-app-hozon-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {

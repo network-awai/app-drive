@@ -1,7 +1,7 @@
 <!-- Auto-generated from osdk/ontology.mts + osdk/ontology.oac.kotoba. Do not hand-edit. -->
-# network-awai/app-drive — Palantir OSDK & Kotoba OaC
+# network-awai/app-hozon — Palantir OSDK & Kotoba OaC
 
-- **Ontology RID**: `ri.ontology.main.ontology.network-awai-app-drive-v1`
+- **Ontology RID**: `ri.ontology.main.ontology.network-awai-app-hozon-v1`
 - **Display Name**: Awai Drive Encrypted File Delivery Ontology
 - **Verification State**: `confirmed`
 - **Canonical Interface**: `gov.DomainGovernedArtifact` (zero local interface duplication)
