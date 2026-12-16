@@ -1,4 +1,4 @@
-package network.awai.drive;
+package network.awai.hozon;
 import android.content.Context;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
@@ -181,6 +181,14 @@ public final class DriveVault {
   sync(cache);
   clearRestore();
   return new JSONObject().put("folder",name);
+ }
+ /** Package handover export (legacy role only): the opened control record, or null when no vault exists. */
+ synchronized String exportControl()throws Exception{JSONObject v=load();return v==null?null:v.toString();}
+ /** Package handover import: seals the record under a keystore key created in this package. Idempotent for the same record. */
+ synchronized void importControl(String json)throws Exception{
+  JSONObject incoming=new JSONObject(json);
+  if(control.exists()){JSONObject v=load();if(v==null||!v.toString().equals(incoming.toString()))throw new IOException("handover-vault-exists");return;}
+  save(incoming,true);
  }
  public synchronized JSONObject execute(JSONObject q)throws Exception{String op=q.getString("op");JSONObject v=load();switch(op){
  case "vaultSession":{if(v==null){if(!q.optBoolean("initialize"))return new JSONObject().put("initialized",false);KeyStore existing=KeyStore.getInstance("AndroidKeyStore");existing.load(null);if(existing.containsAlias(ALIAS))throw new IOException("recovery-required");byte[] secret=new byte[32];new SecureRandom().nextBytes(secret);v=new JSONObject().put("secret",Base64.encodeToString(secret,Base64.NO_WRAP));Arrays.fill(secret,(byte)0);save(v,true);}JSONObject r=new JSONObject(v.toString());r.put("initialized",true);return r;}

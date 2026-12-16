@@ -1,4 +1,4 @@
-package network.awai.drive;
+package network.awai.hozon;
 import java.io.*;
 import java.util.*;
 /** Pure-Java SAF protocol adapter implementing DriveSaf.Tree with zero
@@ -202,7 +202,7 @@ public final class DriveSafSafAdapter implements DriveSaf.Tree {
    provider.writeDoc(made.id,data);
   }catch(IOException|RuntimeException e){
    dropBestEffort(made.id);
-   if(e instanceof IOException io){
+   if(e instanceof IOException){IOException io=(IOException)e;
     String m=io.getMessage();
     if("permission-lost".equals(m)||"cache-absent".equals(m)||"foreign-directory-refused".equals(m)||DriveSafPolicy.ERR_PROVIDER.equals(m))throw io;
    }

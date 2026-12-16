@@ -1,4 +1,4 @@
-import network.awai.drive.DriveFiles;import java.io.*;import java.nio.file.*;import java.util.*;import java.util.concurrent.*;import java.security.*;
+import network.awai.hozon.DriveFiles;import java.io.*;import java.nio.file.*;import java.util.*;import java.util.concurrent.*;import java.security.*;
 public class DriveFilesTest{
  static int checks=0;static void yes(boolean b){checks++;if(!b)throw new AssertionError("check "+checks);}static void reject(Callable<?> f)throws Exception{checks++;try{f.call();throw new AssertionError("accepted forbidden input");}catch(IOException expected){}}
  public static void main(String[] args)throws Exception{Path base=Path.of(args[0]);Files.createDirectories(base);DriveFiles d=new DriveFiles(base.resolve("store").toFile());

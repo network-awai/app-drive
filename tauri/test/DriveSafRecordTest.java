@@ -1,4 +1,4 @@
-import network.awai.drive.DriveSafRecord;
+import network.awai.hozon.DriveSafRecord;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 public class DriveSafRecordTest{

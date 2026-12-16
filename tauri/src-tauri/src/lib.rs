@@ -31,7 +31,7 @@ async fn drive_call(_app:tauri::AppHandle, request:serde_json::Value)->Result<se
 #[cfg_attr(mobile,tauri::mobile_entry_point)]
 pub fn run(){tauri::Builder::default().runtime(tauri_runtime_wry::Wry::default())
  .plugin(tauri::plugin::Builder::<tauri::DynRuntime,()>::new("awai-drive").setup(|_app,_api|{
- #[cfg(target_os="android")]{use tauri::Manager;let h=_api.register_android_plugin("network.awai.drive","DrivePlugin")?;_app.manage(AndroidDrive(h));}
+ #[cfg(target_os="android")]{use tauri::Manager;let h=_api.register_android_plugin("network.awai.hozon","DrivePlugin")?;_app.manage(AndroidDrive(h));}
  #[cfg(target_os="macos")]{use tauri::Manager;let dir=_app.path().app_data_dir()?.join("drive-local-v1");_app.manage(desktop::Local::new(dir).map_err(|e|std::io::Error::other(e))?);}
  Ok(())}).build())
  .invoke_handler(tauri::generate_handler![awai_host_info,drive_call]).run(tauri::generate_context!()).expect("Drive initialization failed");}

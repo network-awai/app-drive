@@ -1,0 +1,96 @@
+{
+  "schema": "awai.package-handover-vm.v1",
+  "app": "hozon",
+  "ids": {
+    "old": "network.awai.drive",
+    "next": "network.awai.hozon"
+  },
+  "observedAt": "2026-12-16T10:52:42.530Z",
+  "steps": [
+    {
+      "step": "vm",
+      "ok": true,
+      "detail": {
+        "sdk": "37",
+        "product": "aosp_cf_x86_64_only_phone"
+      }
+    },
+    {
+      "step": "throwaway user",
+      "ok": true,
+      "detail": {
+        "user": 16
+      }
+    },
+    {
+      "step": "throwaway user in foreground",
+      "ok": true
+    },
+    {
+      "step": "final old-ID build installed",
+      "ok": true,
+      "detail": {
+        "versionCode": 2000,
+        "signer": "2507930B6C21B3C1",
+        "viaUpdate": false
+      }
+    },
+    {
+      "step": "synthetic vault and files seeded in the old app",
+      "ok": true,
+      "detail": {
+        "entries": 2
+      }
+    },
+    {
+      "step": "new-ID build installed",
+      "ok": true,
+      "detail": {
+        "versionCode": 2000,
+        "sameSigner": true
+      }
+    },
+    {
+      "step": "new app recorded the import",
+      "ok": true,
+      "detail": {
+        "files": "2"
+      }
+    },
+    {
+      "step": "vault opens in the new app with the same owner secret",
+      "ok": true
+    },
+    {
+      "step": "files arrived with the same SHA-256",
+      "ok": true
+    },
+    {
+      "step": "vault record sealed again under the new package's keystore key",
+      "ok": true
+    },
+    {
+      "step": "account link not copied (device key stays in the old keystore)",
+      "ok": true
+    },
+    {
+      "step": "old app marked retired",
+      "ok": true
+    },
+    {
+      "step": "handover refuses a caller without the signature permission",
+      "ok": true
+    },
+    {
+      "step": "old app sends the user to the new app",
+      "ok": true,
+      "detail": {
+        "top": "topResumedActivity=ActivityRecord{30438799 u16 network.awai.hozon/.MainActivity t1600004}"
+      }
+    },
+    {
+      "step": "old app data left in place",
+      "ok": true
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-package network.awai.drive
+package network.awai.hozon
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -39,7 +39,7 @@ class DrivePlugin(private val owner:Activity):Plugin(owner){
    startActivityForResult(i,intent,"accountApproved")
   }
   "pick"->{local.resolve(q.getString("parent"));val intent=Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");startActivityForResult(i,intent,"picked")}
-  "open"->{val f=local.resolve(q.getString("path"));require(f.isFile);val uri=FileProvider.getUriForFile(owner,"network.awai.drive.fileprovider",f);val intent=Intent(Intent.ACTION_VIEW).setDataAndType(uri,DriveDocuments.mime(f)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);owner.startActivity(Intent.createChooser(intent,"ファイルを開く"));i.resolve()}
+  "open"->{val f=local.resolve(q.getString("path"));require(f.isFile);val uri=FileProvider.getUriForFile(owner,owner.packageName+".fileprovider",f);val intent=Intent(Intent.ACTION_VIEW).setDataAndType(uri,DriveDocuments.mime(f)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);owner.startActivity(Intent.createChooser(intent,"ファイルを開く"));i.resolve()}
   "list","mkdir","createText"->worker.execute{try{val parent=q.getString("parent");when(q.getString("op")){
    "list"->{val rows=JSONArray();for(f in local.list(parent))rows.put(JSONObject().put("name",f.name).put("path",local.path(f)).put("directory",f.isDirectory).put("bytes",f.length()).put("local",true).put("remoteVerified",false));i.resolve(JSObject().put("entries",rows))}
    "mkdir"->{local.mkdir(parent,q.getString("name"));sync(parent);i.resolve()}
@@ -55,9 +55,9 @@ class DrivePlugin(private val owner:Activity):Plugin(owner){
  @ActivityCallback fun picked(i:Invoke,result:ActivityResult){if(result.resultCode!=Activity.RESULT_OK){i.reject("import-cancelled");return};val uri=result.data?.data;if(uri==null){i.reject("import-cancelled");return}
  worker.execute{try{
   // Network providers are not silently adopted as external storage operations.
-  require(uri.scheme=="content");if(uri.authority !in setOf("com.android.externalstorage.documents","com.android.providers.downloads.documents","com.android.providers.media.documents","network.awai.drive.documents"))throw java.io.IOException("local-provider-required")
+  require(uri.scheme=="content");if(uri.authority !in setOf("com.android.externalstorage.documents","com.android.providers.downloads.documents","com.android.providers.media.documents",owner.packageName+".documents"))throw java.io.IOException("local-provider-required")
   var name:String?=null;var size=-1L;owner.contentResolver.query(uri,arrayOf(OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE),null,null,null)?.use{c->if(c.moveToFirst()){name=c.getString(0);if(!c.isNull(1))size=c.getLong(1)}}
-  val hash=owner.contentResolver.openInputStream(uri)?.use{local.copy(args(i).getString("parent"),name?:"file",it,size)}?:throw java.io.IOException("unreadable-source");sync(args(i).getString("parent"));owner.contentResolver.notifyChange(Uri.parse("content://network.awai.drive.documents/root/local"),null);i.resolve(JSObject().put("sha256",hash))
+  val hash=owner.contentResolver.openInputStream(uri)?.use{local.copy(args(i).getString("parent"),name?:"file",it,size)}?:throw java.io.IOException("unreadable-source");sync(args(i).getString("parent"));owner.contentResolver.notifyChange(Uri.parse("content://"+owner.packageName+".documents/root/local"),null);i.resolve(JSObject().put("sha256",hash))
  }catch(e:Exception){i.reject(code(e))}}
  }
  @ActivityCallback fun cachePicked(i:Invoke,result:ActivityResult){

@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">Awai Drive</string>
     <string name="main_activity_title">Awai Drive</string>
+    <string name="handover_moved">"Awai Drive は Hozon (network.awai.hozon) に移りました。ファイルは新しいアプリに引き継がれます。"</string>
 </resources>

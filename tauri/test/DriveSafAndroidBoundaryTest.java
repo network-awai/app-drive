@@ -1,4 +1,4 @@
-package network.awai.drive;
+package network.awai.hozon;
 import android.content.*;
 import android.database.Cursor;
 import android.net.Uri;
@@ -543,9 +543,9 @@ public class DriveSafAndroidBoundaryTest {
    {
     Path docSrc=args.length>0
      ?Path.of(args[0])
-     :Path.of("src-tauri/gen/android/app/src/main/java/network/awai/drive/DriveSafDocuments.java");
+     :Path.of("src-tauri/gen/android/app/src/main/java/network/awai/hozon/DriveSafDocuments.java");
     if(!Files.exists(docSrc)){
-     docSrc=Path.of("tauri/src-tauri/gen/android/app/src/main/java/network/awai/drive/DriveSafDocuments.java");
+     docSrc=Path.of("tauri/src-tauri/gen/android/app/src/main/java/network/awai/hozon/DriveSafDocuments.java");
     }
     yes(Files.isRegularFile(docSrc));
     String src=Files.readString(docSrc,StandardCharsets.UTF_8);

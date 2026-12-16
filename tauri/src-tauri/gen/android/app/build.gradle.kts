@@ -14,13 +14,25 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// codex:awai-app-android-pkg-wamei: the application ID follows the Japanese name (network.awai.hozon).
+// AWAI_PACKAGE_ROLE=legacy builds the final update of the retired ID network.awai.drive from the
+// same source and signing key; it only exports its data to network.awai.hozon (HandoverProvider).
+val packageRole = System.getenv("AWAI_PACKAGE_ROLE") ?: "successor"
+require(packageRole == "successor" || packageRole == "legacy") { "AWAI_PACKAGE_ROLE must be successor or legacy" }
+val successorId = "network.awai.hozon"
+val predecessorId = "network.awai.drive"
+
 android {
     compileSdk = 37
     ndkVersion = "27.0.12077973"
-    namespace = "network.awai.drive"
+    namespace = successorId
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "network.awai.drive"
+        applicationId = if (packageRole == "legacy") predecessorId else successorId
+        manifestPlaceholders["handoverExport"] = (packageRole == "legacy").toString()
+        buildConfigField("String", "PACKAGE_ROLE", "\"$packageRole\"")
+        buildConfigField("String", "HANDOVER_PREDECESSOR", "\"$predecessorId\"")
+        buildConfigField("String", "HANDOVER_SUCCESSOR", "\"$successorId\"")
         minSdk = 26
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()

@@ -80,7 +80,7 @@ snapshots when a trusted Awai account host supplies their authorized heads.
   bypass, app-origin API, redirect or silent network fallback is introduced.
 - Default builds have no storage endpoint/remote operations and hide sync
   controls. An explicit build origin derives the descriptor and static CSP.
-- Android Files/pickers expose `network.awai.drive.documents` as read-only under
+- Android Files/pickers expose `network.awai.hozon.documents` as read-only under
   `MANAGE_DOCUMENTS` and URI grants. FileProvider grants only read access to the
   local tier. External providers cannot write through either projection.
 - Existing Home discovers the installed launcher through PackageManager/Awai
@@ -122,10 +122,33 @@ valid receipt is not marked synced. Build with
 [the yataverse.com section](docs/encrypted-sync.md#yataversecom) and the
 [VM qualification](docs/encrypted-sync-yataverse-qualification-20261118.md).
 
+## Android application ID and package handover
+
+The Android application ID is `network.awai.hozon` (`src-tauri/tauri.android.conf.json`; the
+macOS bundle keeps `network.awai.drive`). Android cannot rename a package, so an existing
+`network.awai.drive` install keeps its data until it is moved:
+
+- `AWAI_PACKAGE_ROLE=legacy` builds the final `network.awai.drive` update from this source and
+  the same signing key (only `applicationId` differs). It enables `HandoverProvider`
+  (`network.awai.drive.handover`), which needs the signature-level permission
+  `network.awai.permission.PACKAGE_HANDOVER` and re-checks that the caller is
+  `network.awai.hozon` with the same signer. Once Hozon is installed the old app opens it.
+- On first start, before the WebView or any vault operation, Hozon imports once
+  (`PackageHandover.importOnce`): the local tree `drive-local-v1` (every file checked against the
+  listed size and SHA-256 before it is published) and the vault control record. The old package
+  opens that record with its own keystore key and Hozon seals it again under a keystore key it
+  creates (`DriveVault.importControl`); keystore keys never leave either package (ADR-0093) and
+  the record only crosses this Binder call. A predecessor with another signer is refused.
+- Not moved: the account device key (`awai.drive.account.device.v1`) cannot be exported, so its
+  link stays behind and Hozon is linked again with a passkey; SAF folder grants belong to the
+  old package and the folder is picked again (its content is untouched).
+- The old app's data is never deleted. The WNFS account-proof app identity and the SAF owner
+  marker keep `network.awai.drive` as protocol values, so existing proofs and folders still match.
+
 Pure Java adapter checks, from the repository root:
 
 ```sh
-javac -d .agent-output/drive-java src-tauri/gen/android/app/src/main/java/network/awai/drive/DriveFiles.java test/DriveFilesTest.java
+javac -d .agent-output/drive-java src-tauri/gen/android/app/src/main/java/network/awai/hozon/DriveFiles.java test/DriveFilesTest.java
 java -cp .agent-output/drive-java DriveFilesTest .agent-output/NEW-DRIVE-TEST
 ```
 
