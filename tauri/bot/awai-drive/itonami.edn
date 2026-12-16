@@ -1,4 +1,4 @@
-;; awai-drive itonami profile (AWAI-3255). Bot side of the Awai Drive Tauri app (app-drive/tauri).
+;; awai-drive itonami profile (AWAI-3255). Bot side of the Awai Drive Tauri app (app-hozon/tauri).
 ;; It checks storage and reports; it moves, evicts, fetches or deletes nothing on its own.
 ;; Inference: the Murakumo rail on this device only. :authorities admits loopback hosts and
 ;; :deny-hosts refuses the remote Murakumo and OpenRouter hosts, so no prompt leaves the device.

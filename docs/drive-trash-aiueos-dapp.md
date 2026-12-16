@@ -1,11 +1,11 @@
-# app-drive（可視性・更新）— itonami（dapp）上の分散型設計
+# app-hozon（可視性・更新）— itonami（dapp）上の分散型設計
 
 状態: 第 1 スライス実装（2026-10-20）。正本はこの文書。
 追跡: Linear JUN-128（親 JUN-116）。
 
 ## 位置づけ
 
-app-drive は **Google Drive v3 と OneDrive の両方に互換な drive/files API**
+app-hozon は **Google Drive v3 と OneDrive の両方に互換な drive/files API**
 （drive.etzhayyim.com、canonical は kotoba datomic `drive-v1`）。
 workspace-compat の第 2 垂直（calendar と同型）。
 

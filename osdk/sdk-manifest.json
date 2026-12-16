@@ -1,14 +1,14 @@
 {
-  "ontologyRid": "ri.ontology.main.ontology.network-awai-app-drive-v1",
-  "ontologyApiName": "networkAwaiAppDrive",
+  "ontologyRid": "ri.ontology.main.ontology.network-awai-app-hozon-v1",
+  "ontologyApiName": "networkAwaiAppHozon",
   "ontologySha256": "680cbcb3930b51eb3af7a888af8101d4fb780ad0735221c4bc38d6fa5fa84fef",
-  "ontologyMetadataSha256": "14b306be338c43fd124a1b6f8d6a08116786528c0a7e281d1f647867379bd013",
-  "sdkTreeSha256": "7c4ba5c745d8d3c10d7b2fb1d1badd04c2e1a4f31deeae5031f625d0b465ebe9",
+  "ontologyMetadataSha256": "2b9149ca191cf9a1b96724a43300387a7a2459b6dea7d9b858e07b1cb46bb15a",
+  "sdkTreeSha256": "3e85ee4016cf8824b48338e9ccf2b7d06634a17b8f986f5598b9aa402985014e",
   "fileCount": 22,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
-      "sha256": "de363d06b571216bf6dc77baca108f244fb8c70bdd02f296b5fe69a6c0628be7"
+      "sha256": "81df5032b9248ada6de9d28371d2fefa541649d4cc741249d84af404b18826a4"
     },
     {
       "path": "sdk/index.ts",

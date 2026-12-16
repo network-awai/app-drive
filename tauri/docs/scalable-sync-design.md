@@ -2,7 +2,7 @@
 
 - 状態: **提案（設計のみ）**。実装も、WNFS 準拠・性能・容量・durability の主張も含まない。
 - 追跡: [AWAI-3357](https://linear.app/kotobalabs/issue/AWAI-3357)（初版、PR #248）、[AWAI-3372](https://linear.app/kotobalabs/issue/AWAI-3372)（この改訂）。
-- 対象: `app-drive/tauri`（Tauri 3.0.0-alpha.6）。Android と macOS で共通の domain/policy（CLJC/CLJS）を使い、
+- 対象: `app-hozon/tauri`（Tauri 3.0.0-alpha.6）。Android と macOS で共通の domain/policy（CLJC/CLJS）を使い、
   platform ごとの Rust/Kotlin/Swift は bounded な adapter だけに限る。
 - 初版からの変更: 初版は独自の chunk / pack / paged manifest 形式を提案していた。owner 判断
   （2026-11-16、[AWAI-2961](https://linear.app/kotobalabs/issue/AWAI-2961)）は「WNFS に準拠し、`.cljc` で実装する」であり、
@@ -289,7 +289,7 @@ ADR 0041 D2 により、判定は検証役が行い、provider・入口・その
 
 ## 8. 段階
 
-各段階は別の issue と PR。**W は apex（`otehon/wnfs-cljc`）側、D は `network-awai/app-drive` 側。**
+各段階は別の issue と PR。**W は apex（`otehon/wnfs-cljc`）側、D は `network-awai/app-hozon` 側。**
 
 | 段階 | 場所 | 内容 | 検証（受入の形） |
 |---|---|---|---|
@@ -297,12 +297,12 @@ ADR 0041 D2 により、判定は検証役が行い、provider・入口・その
 | **W1** | apex | 1 file / forest / 取り込みの bound を、streaming・lazy な前提で引き上げる（blockCount、HAMT の lazy 走査、loader） | 1 GiB 超の file の往復一致、RSS の上限、欠損・改変・短読の拒否。上流 corpus が引き続き一致 |
 | **W2** | apex | in-place 更新と latest-revision の探索、履歴の検証 | 上流の Rust との相互読み出し、拒否 corpus |
 | **W3** | apex | BLAKE3 対応の CAR index（range 取得） | block 単独の取得、不正な range の拒否 |
-| **D1** | app-drive | Drive の同期形式を wnfs-cljc に載せ替え（v1 は読み取り専用で残す。copy-only 移行） | v1 の復元が変わらない、v2 の往復一致、負の対照 |
-| **D2** | app-drive | 再開できる upload と commit（§4.7）、計画の表示 | 通信断・電源断・app 終了からの再開、部分 root が公開されない |
-| **D3（Stage 1）** | app-drive | block 単位の退避と hydration、namespace closure、repack / compaction（§4.8） | `cache/` の file content block だけが消え、directory node と forest node は残る。repack 後の CID が一致する。部分退避を拒否する |
-| **Stage 2** | app-drive + shared | 検証役と lease の連携による `packs/` の退避（§4.8） | R2 以上の `policy-satisfied` の `validUntil` 内だけを解禁する。期限切れ・`retentionUntil=0`・inventory 外・Object Lock の不一致・`storeClass 3` だけの R2 を拒否する負の対照 |
-| **Stage 3** | app-drive + shared | 検証済み object の無人 LRU（G2 と R3 を区別、P6 の承認前提。§4.8） | G2 と R3 の条件を混ぜない。承認の無い運転で退避しない。承認の失効・消費で止まる |
-| **D4** | app-drive | macOS: 選択 folder の取り込み → File Provider | Mac の実機。元データを変更しない |
+| **D1** | app-hozon | Drive の同期形式を wnfs-cljc に載せ替え（v1 は読み取り専用で残す。copy-only 移行） | v1 の復元が変わらない、v2 の往復一致、負の対照 |
+| **D2** | app-hozon | 再開できる upload と commit（§4.7）、計画の表示 | 通信断・電源断・app 終了からの再開、部分 root が公開されない |
+| **D3（Stage 1）** | app-hozon | block 単位の退避と hydration、namespace closure、repack / compaction（§4.8） | `cache/` の file content block だけが消え、directory node と forest node は残る。repack 後の CID が一致する。部分退避を拒否する |
+| **Stage 2** | app-hozon + shared | 検証役と lease の連携による `packs/` の退避（§4.8） | R2 以上の `policy-satisfied` の `validUntil` 内だけを解禁する。期限切れ・`retentionUntil=0`・inventory 外・Object Lock の不一致・`storeClass 3` だけの R2 を拒否する負の対照 |
+| **Stage 3** | app-hozon + shared | 検証済み object の無人 LRU（G2 と R3 を区別、P6 の承認前提。§4.8） | G2 と R3 の条件を混ぜない。承認の無い運転で退避しない。承認の失効・消費で止まる |
+| **D4** | app-hozon | macOS: 選択 folder の取り込み → File Provider | Mac の実機。元データを変更しない |
 | **P6** | shared | broker の bounded batch の同意（§4.9 案 B）。**owner 決定済み（2026-11-25）** | shared runtime の変更。製品は消費のみ。grant の期限・N / B の消費（再試行と readback を含む）・revoke を試験する |
 | **W4** | apex | 書き込み認可（membership / batch proof、writer 認可、fencing） | サーバが平文なしで検証、拒否 corpus |
 | **P7** | — | 共有・失効、独立 node の複製、recovery | 別の gate（この設計の範囲外） |
