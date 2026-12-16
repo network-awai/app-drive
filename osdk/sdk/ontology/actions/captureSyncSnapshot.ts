@@ -11,38 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace captureSyncSnapshot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    canonicalTargetId: {
-      displayName: 'CanonicalTargetId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    capturedTimestamp: {
-      displayName: 'CapturedTimestamp';
+    capturedAt: {
+      displayName: 'CapturedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    createdAt: {
-      displayName: 'CreatedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    egressPermitted: {
-      displayName: 'EgressPermitted';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    executionMode: {
-      displayName: 'ExecutionMode';
+    deviceHostId: {
+      displayName: 'DeviceHostId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,29 +29,11 @@ export namespace captureSyncSnapshot {
       nullable: false;
       type: 'integer';
     };
-    governanceStatus: {
-      displayName: 'GovernanceStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     isComplete: {
       displayName: 'IsComplete';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
-    };
-    ontologyVerificationState: {
-      displayName: 'OntologyVerificationState';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    repositoryAnchorId: {
-      displayName: 'RepositoryAnchorId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     snapshotDigest: {
       displayName: 'SnapshotDigest';
@@ -83,65 +41,43 @@ export namespace captureSyncSnapshot {
       nullable: false;
       type: 'string';
     };
-    totalSizeBytes: {
-      displayName: 'TotalSizeBytes';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    updatedAt: {
-      displayName: 'UpdatedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    validationDigest: {
-      displayName: 'ValidationDigest';
+    snapshotId: {
+      displayName: 'SnapshotId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
+    totalSizeBytes: {
+      displayName: 'TotalSizeBytes';
+      multiplicity: false;
+      nullable: false;
+      type: 'long';
+    };
   };
 
   /**
-   * Capture a point-in-time WNFS tree snapshot for delta synchronization across device hosts.
+   * Records a snapshot of an online device's file tree.
    */
   export interface Params {
-    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly capturedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly capturedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly deviceHostId: ActionParam.PrimitiveType<'string'>;
 
     readonly fileCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
-
-    readonly isComplete?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isComplete: ActionParam.PrimitiveType<'boolean'>;
 
     readonly snapshotDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly totalSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly snapshotId: ActionParam.PrimitiveType<'string'>;
 
-    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+    readonly totalSizeBytes: ActionParam.PrimitiveType<'long'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Capture a point-in-time WNFS tree snapshot for delta synchronization across device hosts.
+     * Records a snapshot of an online device's file tree.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureSyncSnapshot.Params,
@@ -156,32 +92,19 @@ export namespace captureSyncSnapshot {
 }
 
 /**
- * Capture a point-in-time WNFS tree snapshot for delta synchronization across device hosts.
- *
- * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
- * can change the behavior of the applied action. If prefills are configured, null prevents them
- * from being applied. If a parameter modifies an object's property, null will clear the data from
- * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
- * @param {ActionParam.PrimitiveType<"timestamp">} capturedTimestamp
- * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * Records a snapshot of an online device's file tree.
+ * @param {ActionParam.PrimitiveType<"timestamp">} capturedAt
+ * @param {ActionParam.PrimitiveType<"string">} deviceHostId
  * @param {ActionParam.PrimitiveType<"integer">} fileCount
- * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isComplete]
- * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
- * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} isComplete
  * @param {ActionParam.PrimitiveType<"string">} snapshotDigest
- * @param {ActionParam.PrimitiveType<"integer">} [totalSizeBytes]
- * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} snapshotId
+ * @param {ActionParam.PrimitiveType<"long">} totalSizeBytes
  */
 export interface captureSyncSnapshot extends ActionDefinition<captureSyncSnapshot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureSyncSnapshot';
-    description: 'Capture a point-in-time WNFS tree snapshot for delta synchronization across device hosts.';
+    description: "Records a snapshot of an online device's file tree.";
     displayName: 'Capture Sync Snapshot';
     modifiedEntities: {
       SyncSnapshot: {

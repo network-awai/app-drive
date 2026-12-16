@@ -1,11 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { File } from './File.js';
+import type { Revision } from './Revision.js';
 import type { DeviceHost } from './DeviceHost.js';
-import type { DeliveryPipeline } from './DeliveryPipeline.js';
-import type { SyncSnapshot } from './SyncSnapshot.js';
-import type { RepositoryAnchor } from './RepositoryAnchor.js';
-import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,36 +19,39 @@ import type {
 
 export namespace EncryptedFileRecord {
   export type PropertyKeys =
-    | 'canonicalTargetId'
+    | 'ciphertextSha256'
+    | 'ciphertextSizeBytes'
     | 'createdAt'
+    | 'deviceHostId'
     | 'egressPermitted'
-    | 'entityId'
+    | 'encryptedRecordId'
     | 'executionMode'
-    | 'fileName'
-    | 'fileSizeBytes'
     | 'governanceStatus'
-    | 'isRevoked'
-    | 'ontologyVerificationState'
-    | 'repositoryAnchorId'
-    | 'sealTimestamp'
+    | 'revokedAt'
+    | 'sealedAt'
+    | 'sealState'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
-    readonly deliveryPipelines: $SingleLinkAccessor<DeliveryPipeline>;
-    readonly deviceHosts: $SingleLinkAccessor<DeviceHost>;
-    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
-    readonly syncSnapshots: $SingleLinkAccessor<SyncSnapshot>;
+    readonly deviceHost: $SingleLinkAccessor<DeviceHost>;
+    readonly files: File.ObjectSet;
+    readonly revisions: Revision.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CanonicalTargetId'
+     *   display name: 'CiphertextSha256'
      */
-    readonly canonicalTargetId: $PropType['string'] | undefined;
+    readonly ciphertextSha256: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CiphertextSizeBytes'
+     */
+    readonly ciphertextSizeBytes: $PropType['long'] | undefined;
     /**
      *   property status: active
      *
@@ -60,15 +61,21 @@ export namespace EncryptedFileRecord {
     /**
      *   property status: active
      *
+     *   display name: 'DeviceHostId'
+     */
+    readonly deviceHostId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EncryptedRecordId'
      */
-    readonly entityId: $PropType['string'];
+    readonly encryptedRecordId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -78,45 +85,27 @@ export namespace EncryptedFileRecord {
     /**
      *   property status: active
      *
-     *   display name: 'FileName'
-     */
-    readonly fileName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FileSizeBytes'
-     */
-    readonly fileSizeBytes: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsRevoked'
+     *   display name: 'RevokedAt'
      */
-    readonly isRevoked: $PropType['boolean'] | undefined;
+    readonly revokedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OntologyVerificationState'
+     *   display name: 'SealedAt'
      */
-    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    readonly sealedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RepositoryAnchorId'
+     *   display name: 'SealState'
      */
-    readonly repositoryAnchorId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SealTimestamp'
-     */
-    readonly sealTimestamp: $PropType['timestamp'] | undefined;
+    readonly sealState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -150,16 +139,16 @@ export interface EncryptedFileRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'EncryptedFileRecord';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'encryptedRecordId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: EncryptedFileRecord.ObjectSet;
     props: EncryptedFileRecord.Props;
     linksType: EncryptedFileRecord.Links;
     strictProps: EncryptedFileRecord.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'encryptedRecordId';
     apiName: 'EncryptedFileRecord';
-    description: 'A sealed encrypted file artifact managed within the Awai Drive WNFS store, bound to a specific device host and trust receipt.';
+    description: 'The sealed ciphertext of a file or revision in the WNFS store, sealed on one device host.';
     displayName: 'Encrypted File Record';
     icon: {
       type: 'blueprint';
@@ -174,22 +163,26 @@ export interface EncryptedFileRecord extends $ObjectTypeDefinition {
       'gov.DomainGovernedArtifact': {};
     };
     links: {
-      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
-      deliveryPipelines: $ObjectMetadata.Link<DeliveryPipeline, false>;
-      deviceHosts: $ObjectMetadata.Link<DeviceHost, false>;
-      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
-      syncSnapshots: $ObjectMetadata.Link<SyncSnapshot, false>;
+      deviceHost: $ObjectMetadata.Link<DeviceHost, false>;
+      files: $ObjectMetadata.Link<File, true>;
+      revisions: $ObjectMetadata.Link<Revision, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'encryptedRecordId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CanonicalTargetId'
+       *   display name: 'CiphertextSha256'
        */
-      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      ciphertextSha256: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CiphertextSizeBytes'
+       */
+      ciphertextSizeBytes: $PropertyDef<'long', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,15 +192,21 @@ export interface EncryptedFileRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DeviceHostId'
+       */
+      deviceHostId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EncryptedRecordId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      encryptedRecordId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,45 +216,27 @@ export interface EncryptedFileRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FileName'
-       */
-      fileName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FileSizeBytes'
-       */
-      fileSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsRevoked'
+       *   display name: 'RevokedAt'
        */
-      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      revokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OntologyVerificationState'
+       *   display name: 'SealedAt'
        */
-      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      sealedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RepositoryAnchorId'
+       *   display name: 'SealState'
        */
-      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SealTimestamp'
-       */
-      sealTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      sealState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -271,7 +252,7 @@ export interface EncryptedFileRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.EncryptedFileRecord';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'encryptedRecordId';
     type: 'object';
     visibility: undefined;
   };
@@ -281,7 +262,7 @@ export const EncryptedFileRecord = {
   type: 'object',
   apiName: 'EncryptedFileRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'encryptedRecordId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.EncryptedFileRecord',

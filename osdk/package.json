@@ -6,19 +6,19 @@
   "engines": {
     "node": ">=22.18 <25"
   },
-  "description": "Palantir Foundry OSDK & Kotoba OaC package for network-awai/app-hozon (Awai Drive Encrypted File Delivery Ontology) under ADR-2608130100 and ADR-0093.",
+  "description": "Palantir Foundry OSDK & Kotoba OaC package for network-awai/app-hozon (Awai Drive Ontology) under ADR-2608130100 and ADR-0093.",
   "crossOntologyLinks": true,
-  "verificationState": "confirmed",
+  "verificationState": "hypothesis",
   "scripts": {
     "compile": "maker -i ontology.mts -o ontology.json",
     "build-sdk": "tsc --module NodeNext --moduleResolution NodeNext --target ES2022 --strict --skipLibCheck --declaration --outDir sdk/dist sdk/index.ts",
-    "generate-sdk": "node generate-sdk.mts --write && pnpm run build-sdk",
-    "verify-sdk": "pnpm run build-sdk && node generate-sdk.mts --check",
+    "generate-sdk": "node generate-sdk.mts --write && node generate-oac.mts --write && pnpm run build-sdk",
+    "verify-sdk": "pnpm run build-sdk && node generate-sdk.mts --check && node generate-oac.mts",
     "validate": "pnpm run build-sdk && node cli.mts validate",
     "inspect": "pnpm run build-sdk && node cli.mts inspect",
     "typecheck": "pnpm run build-sdk && tsc --noEmit -p tsconfig.json",
-    "test": "pnpm run build-sdk && node --test osdk.test.mts",
-    "check": "pnpm run verify-sdk && pnpm run typecheck && pnpm run test"
+    "test": "pnpm run build-sdk && node --test osdk.test.mts actions.test.mts queries.test.mts",
+    "check": "pnpm run verify-sdk && pnpm run typecheck && pnpm run test && node cli.mts validate"
   },
   "dependencies": {
     "@osdk/api": "2.96.0",

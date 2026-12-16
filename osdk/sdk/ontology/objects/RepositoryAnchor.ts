@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { EncryptedFileRecord } from './EncryptedFileRecord.js';
+import type { File } from './File.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,7 +19,7 @@ export namespace RepositoryAnchor {
   export type PropertyKeys = 'org' | 'repoId' | 'verificationState';
 
   export interface Links {
-    readonly awaiDriveEncryptedFileDeliveryGovernedRecords: EncryptedFileRecord.ObjectSet;
+    readonly awaiDriveEncryptedFileDeliveryGovernedRecords: File.ObjectSet;
   }
 
   export interface Props {
@@ -82,7 +82,7 @@ export interface RepositoryAnchor extends $ObjectTypeDefinition {
     interfaceMap: {};
     inverseInterfaceMap: {};
     links: {
-      awaiDriveEncryptedFileDeliveryGovernedRecords: $ObjectMetadata.Link<EncryptedFileRecord, true>;
+      awaiDriveEncryptedFileDeliveryGovernedRecords: $ObjectMetadata.Link<File, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'repoId';

@@ -1,561 +1,466 @@
+// User ontology for network-awai/app-hozon (Awai Drive, the Google Drive counterpart).
+// Describes user data only: files, folders, permissions (shares), revisions,
+// comments, trash, shared spaces, and the encrypted storage, device hosts and
+// sync snapshots behind them. Repository-management types live in repo-meta.mts.
+import { defineObject } from "@osdk/maker";
 import {
-  type InterfaceType,
+  extCanonicalParent,
+  extRepositoryAnchor,
+  governedProperties,
+  importAppObject,
+  interfaceMapping,
+} from "./governance.mts";
+import {
+  bool,
+  createAction,
+  deleteAction,
+  dbl,
+  fkLink,
+  int,
+  long,
+  modifyAction,
+  optChoice,
+  optStr,
+  optTs,
+  reqBool,
+  reqChoice,
+  reqDbl,
+  reqInt,
+  reqLong,
+  reqStr,
+  reqTs,
+  str,
+  ts,
   type ObjectType,
-  OntologyEntityTypeEnum,
-  defineCreateObjectAction,
-  defineLink,
-  defineObject,
-  importOntologyEntity,
-  importSharedPropertyType,
-} from "@osdk/maker";
+} from "./maker-helpers.mts";
+import { ACTORS, CONSENT_SCOPES } from "./consent.mts";
+import { GRANTEE_KINDS, PERMISSION_ROLES, PLATFORM_TYPES, SHARED_SPACE_ROLES } from "./enums.mts";
 
-const str = () => ({ type: "string" as const });
-const int = () => ({ type: "integer" as const });
-const dbl = () => ({ type: "double" as const });
-const bool = () => ({ type: "boolean" as const });
-const ts = () => ({ type: "timestamp" as const });
-
-const oneOf = (values: readonly string[]) => ({
-  type: "oneOf" as const,
-  oneOf: values.map((value) => ({
-    label: value,
-    value: { type: "string" as const, string: value },
-  })),
+// Cross-app reference: network-awai/app-renrakusaki owns Person (PK personId).
+export const extRenrakusakiPerson = importAppObject({
+  apiName: "renrakusaki.Person",
+  displayName: "Renrakusaki Person",
+  pluralDisplayName: "Renrakusaki People",
+  primaryKey: "personId",
 });
 
-const reqStr = () => ({ customParameterType: "string" as const, required: true });
-const reqInt = () => ({ customParameterType: "integer" as const, required: true });
-const reqDbl = () => ({ customParameterType: "double" as const, required: true });
-const reqBool = () => ({ customParameterType: "boolean" as const, required: true });
-const reqTs = () => ({ customParameterType: "timestamp" as const, required: true });
-const reqChoice = (values: readonly string[]) => ({
-  customParameterType: "string" as const,
-  required: true,
-  allowedValues: oneOf(values),
-});
+const userObject = <P extends Record<string, unknown>>(spec: {
+  apiName: string;
+  displayName: string;
+  pluralDisplayName: string;
+  description: string;
+  primaryKey: string;
+  title: string;
+  properties: P;
+}) =>
+  defineObject({
+    apiName: spec.apiName,
+    displayName: spec.displayName,
+    pluralDisplayName: spec.pluralDisplayName,
+    description: spec.description,
+    primaryKeyPropertyApiName: spec.primaryKey,
+    titlePropertyApiName: spec.title,
+    implementsInterfaces: interfaceMapping,
+    properties: { ...spec.properties, ...governedProperties(), createdAt: ts(), updatedAt: ts() } as never,
+  });
 
-// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
-export const sptValidationDigest = importSharedPropertyType({
-  apiName: "validationDigest",
-  packageName: "gov",
-  typeHint: "string",
-});
-export const sptExecutionMode = importSharedPropertyType({
-  apiName: "executionMode",
-  packageName: "gov",
-  typeHint: "string",
-});
-export const sptEgressPermitted = importSharedPropertyType({
-  apiName: "egressPermitted",
-  packageName: "gov",
-  typeHint: "boolean",
-});
-export const sptGovernanceStatus = importSharedPropertyType({
-  apiName: "governanceStatus",
-  packageName: "gov",
-  typeHint: "string",
-});
-
-// Canonical InterfaceType imported from west-manifest.governance-core
-export const extDomainGovernedArtifact = {
-  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
-  apiName: "gov.DomainGovernedArtifact",
-  displayMetadata: {
-    displayName: "DomainGovernedArtifact",
-    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+export const objFile = userObject({
+  apiName: "File",
+  displayName: "File",
+  pluralDisplayName: "Files",
+  description: "A file in Awai Drive. Its bytes are sealed in an EncryptedFileRecord; the current revision, owner, folder and trash state live here. Other apps link to it as hozon.File.",
+  primaryKey: "fileId",
+  title: "fileName",
+  properties: {
+    fileId: str(),
+    fileName: str(),
+    mimeType: str(),
+    sizeBytes: long(),
+    contentSha256: str(),
+    folderId: str(),
+    sharedSpaceId: str(),
+    ownerPersonId: str(),
+    currentRevisionId: str(),
+    encryptedRecordId: str(),
+    isStarred: bool(),
+    modifiedAt: ts(),
+    lastViewedAt: ts(),
+    lifecycleState: str(),
+    trashedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
   },
-  status: { type: "active" as const },
-  extendsInterfaces: [],
-  links: [],
-  propertiesV2: {
-    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
-    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
-    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
-    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+});
+
+export const objFolder = userObject({
+  apiName: "Folder",
+  displayName: "Folder",
+  pluralDisplayName: "Folders",
+  description: "A folder in My Drive or in a shared space. A folder without a parent is a root.",
+  primaryKey: "folderId",
+  title: "folderName",
+  properties: {
+    folderId: str(),
+    folderName: str(),
+    parentFolderId: str(),
+    sharedSpaceId: str(),
+    ownerPersonId: str(),
+    lifecycleState: str(),
+    trashedAt: ts(),
   },
-  propertiesV3: {
-    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
-    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
-    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
-    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+});
+
+export const objSharedSpace = userObject({
+  apiName: "SharedSpace",
+  displayName: "Shared Space",
+  pluralDisplayName: "Shared Spaces",
+  description: "A space whose files belong to its members together rather than to one owner (the shared drive counterpart).",
+  primaryKey: "sharedSpaceId",
+  title: "spaceName",
+  properties: {
+    sharedSpaceId: str(),
+    spaceName: str(),
+    lifecycleState: str(),
   },
-} as const;
-importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+});
 
-// Canonical parent ObjectTypes imported for cross-ontology defineLink
-export const extRepositoryAnchor = {
-  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
-  apiName: "gov.RepositoryAnchor",
-  displayName: "Repository Anchor",
-  pluralDisplayName: "Repository Anchors",
-  primaryKeyPropertyApiName: "repoId",
-  titlePropertyApiName: "repoId",
-  properties: [
-    { apiName: "repoId", type: "string", displayName: "Repository ID" },
-    { apiName: "org", type: "string", displayName: "Owned Organization" },
-    { apiName: "verificationState", type: "string", displayName: "Verification State" },
-  ],
-} as const;
-importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
-
-export const extCanonicalParent = {
-  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
-  apiName: "oac.SekaiShushuDomain",
-  displayName: "Sekai Shushu Domain",
-  pluralDisplayName: "Sekai Shushu Domains",
-  primaryKeyPropertyApiName: "domainId",
-  titlePropertyApiName: "domainId",
-  properties: [
-    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
-    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
-  ],
-} as const;
-importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
-
-const interfaceMapping = [
-  {
-    implements: extDomainGovernedArtifact as unknown as InterfaceType,
-    propertyMapping: [
-      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
-    ],
+export const objPermission = userObject({
+  apiName: "Permission",
+  displayName: "Permission",
+  pluralDisplayName: "Permissions",
+  description: "Access to a file, folder or shared space for a renrakusaki Person or anyone with the link. Granting one is an external transmission gated by the KOTOBA-164 consent rule.",
+  primaryKey: "permissionId",
+  title: "permissionId",
+  properties: {
+    permissionId: str(),
+    targetKind: str(),
+    fileId: str(),
+    folderId: str(),
+    sharedSpaceId: str(),
+    granteeKind: str(),
+    granteePersonId: str(),
+    role: str(),
+    permissionState: str(),
+    grantedAt: ts(),
+    revokedAt: ts(),
   },
-];
+});
 
-export const objEncryptedFileRecord = defineObject({
+export const objRevision = userObject({
+  apiName: "Revision",
+  displayName: "Revision",
+  pluralDisplayName: "Revisions",
+  description: "A saved version of a file's content.",
+  primaryKey: "revisionId",
+  title: "revisionId",
+  properties: {
+    revisionId: str(),
+    fileId: str(),
+    revisionNumber: int(),
+    sizeBytes: long(),
+    contentSha256: str(),
+    encryptedRecordId: str(),
+    authorPersonId: str(),
+    savedAt: ts(),
+    keepForever: bool(),
+  },
+});
+
+export const objComment = userObject({
+  apiName: "Comment",
+  displayName: "Comment",
+  pluralDisplayName: "Comments",
+  description: "A comment on a file, optionally anchored to a revision, open or resolved.",
+  primaryKey: "commentId",
+  title: "commentId",
+  properties: {
+    commentId: str(),
+    fileId: str(),
+    authorPersonId: str(),
+    body: str(),
+    anchorRevisionId: str(),
+    commentState: str(),
+    postedAt: ts(),
+    resolvedAt: ts(),
+  },
+});
+
+export const objEncryptedFileRecord = userObject({
   apiName: "EncryptedFileRecord",
   displayName: "Encrypted File Record",
   pluralDisplayName: "Encrypted File Records",
-  description: "A sealed encrypted file artifact managed within the Awai Drive WNFS store, bound to a specific device host and trust receipt.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
+  description: "The sealed ciphertext of a file or revision in the WNFS store, sealed on one device host.",
+  primaryKey: "encryptedRecordId",
+  title: "encryptedRecordId",
   properties: {
-    entityId: str(),
-    fileName: str(),
-    fileSizeBytes: int(),
-    sealTimestamp: ts(),
-    isRevoked: bool(),
-    repositoryAnchorId: str(),
-    canonicalTargetId: str(),
-    ontologyVerificationState: str(),
-    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
-    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
-    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
-    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
-    createdAt: ts(),
-    updatedAt: ts(),
+    encryptedRecordId: str(),
+    ciphertextSizeBytes: long(),
+    ciphertextSha256: str(),
+    deviceHostId: str(),
+    sealState: str(),
+    sealedAt: ts(),
+    revokedAt: ts(),
   },
 });
 
-export const objDeviceHost = defineObject({
+export const objDeviceHost = userObject({
   apiName: "DeviceHost",
   displayName: "Device Host",
   pluralDisplayName: "Device Hosts",
-  description: "A registered device endpoint capable of hosting encrypted file delivery, identified by platform and hardware attestation.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
+  description: "One of the user's devices that holds and syncs the drive, identified by platform and attestation.",
+  primaryKey: "deviceHostId",
+  title: "deviceName",
   properties: {
-    entityId: str(),
+    deviceHostId: str(),
     deviceName: str(),
     platformType: str(),
-    registrationTimestamp: ts(),
+    registeredAt: ts(),
     isOnline: bool(),
     attestationScore: dbl(),
-    repositoryAnchorId: str(),
-    canonicalTargetId: str(),
-    ontologyVerificationState: str(),
-    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
-    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
-    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
-    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
-    createdAt: ts(),
-    updatedAt: ts(),
   },
 });
 
-export const objTrustReceipt = defineObject({
-  apiName: "TrustReceipt",
-  displayName: "Trust Receipt",
-  pluralDisplayName: "Trust Receipts",
-  description: "A cryptographic receipt verifying that a device host has been validated and authorized to receive or deliver encrypted files.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    receiptDigest: str(),
-    issuedTimestamp: ts(),
-    expiryTimestamp: ts(),
-    isVerified: bool(),
-    trustLevel: str(),
-    repositoryAnchorId: str(),
-    canonicalTargetId: str(),
-    ontologyVerificationState: str(),
-    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
-    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
-    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
-    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSyncSnapshot = defineObject({
+export const objSyncSnapshot = userObject({
   apiName: "SyncSnapshot",
   displayName: "Sync Snapshot",
   pluralDisplayName: "Sync Snapshots",
-  description: "A point-in-time capture of the WNFS file tree state used for delta synchronization across device hosts.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
+  description: "A point-in-time capture of a device's WNFS file tree used for delta sync.",
+  primaryKey: "snapshotId",
+  title: "snapshotId",
   properties: {
-    entityId: str(),
+    snapshotId: str(),
+    deviceHostId: str(),
     snapshotDigest: str(),
-    capturedTimestamp: ts(),
+    capturedAt: ts(),
     fileCount: int(),
-    totalSizeBytes: int(),
+    totalSizeBytes: long(),
     isComplete: bool(),
-    repositoryAnchorId: str(),
-    canonicalTargetId: str(),
-    ontologyVerificationState: str(),
-    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
-    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
-    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
-    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
-    createdAt: ts(),
-    updatedAt: ts(),
   },
 });
 
-export const objDeliveryPipeline = defineObject({
-  apiName: "DeliveryPipeline",
-  displayName: "Delivery Pipeline",
-  pluralDisplayName: "Delivery Pipelines",
-  description: "An orchestration record tracking the end-to-end delivery of an encrypted file from source to destination device host.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    pipelineStatus: str(),
-    initiatedTimestamp: ts(),
-    completedTimestamp: ts(),
-    retryCount: int(),
-    isEgressPermitted: bool(),
-    repositoryAnchorId: str(),
-    canonicalTargetId: str(),
-    ontologyVerificationState: str(),
-    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
-    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
-    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
-    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
+// ---- Links ---------------------------------------------------------------
 
-export const objBotProfile = defineObject({
-  apiName: "BotProfile",
-  displayName: "Bot Profile",
-  pluralDisplayName: "Bot Profiles",
-  description: "An autonomous agent profile that can initiate drive operations, manage sync snapshots, and enforce trust policies.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    botName: str(),
-    soulDigest: str(),
-    activationTimestamp: ts(),
-    isActive: bool(),
-    cronIntervalSeconds: int(),
-    repositoryAnchorId: str(),
-    canonicalTargetId: str(),
-    ontologyVerificationState: str(),
-    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
-    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
-    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
-    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
+const links: Array<[string, unknown, string, unknown, string, string]> = [
+  // [apiName, one, oneSideName, many, manySideName, foreignKey]
+  ["fileInFolder", objFolder, "files", objFile, "folder", "folderId"],
+  ["folderInParent", objFolder, "subfolders", objFolder, "parentFolder", "parentFolderId"],
+  ["fileInSharedSpace", objSharedSpace, "files", objFile, "sharedSpace", "sharedSpaceId"],
+  ["folderInSharedSpace", objSharedSpace, "folders", objFolder, "sharedSpace", "sharedSpaceId"],
+  ["fileOwnedBy", extRenrakusakiPerson, "hozonOwnedFiles", objFile, "owner", "ownerPersonId"],
+  ["folderOwnedBy", extRenrakusakiPerson, "hozonOwnedFolders", objFolder, "owner", "ownerPersonId"],
+  ["permissionOnFile", objFile, "permissions", objPermission, "file", "fileId"],
+  ["permissionOnFolder", objFolder, "permissions", objPermission, "folder", "folderId"],
+  ["permissionOnSharedSpace", objSharedSpace, "members", objPermission, "sharedSpace", "sharedSpaceId"],
+  ["permissionGrantee", extRenrakusakiPerson, "hozonPermissions", objPermission, "grantee", "granteePersonId"],
+  ["revisionOfFile", objFile, "revisions", objRevision, "file", "fileId"],
+  ["fileCurrentRevision", objRevision, "currentOfFiles", objFile, "currentRevision", "currentRevisionId"],
+  ["revisionAuthor", extRenrakusakiPerson, "hozonRevisions", objRevision, "author", "authorPersonId"],
+  ["commentOnFile", objFile, "comments", objComment, "file", "fileId"],
+  ["commentAuthor", extRenrakusakiPerson, "hozonComments", objComment, "author", "authorPersonId"],
+  ["commentAnchor", objRevision, "comments", objComment, "anchorRevision", "anchorRevisionId"],
+  ["fileSealedAs", objEncryptedFileRecord, "files", objFile, "encryptedRecord", "encryptedRecordId"],
+  ["revisionSealedAs", objEncryptedFileRecord, "revisions", objRevision, "encryptedRecord", "encryptedRecordId"],
+  ["recordSealedOn", objDeviceHost, "encryptedRecords", objEncryptedFileRecord, "deviceHost", "deviceHostId"],
+  ["snapshotOfDevice", objDeviceHost, "syncSnapshots", objSyncSnapshot, "deviceHost", "deviceHostId"],
+  ["awaiDriveEncryptedFileDeliveryToRepositoryAnchor", extRepositoryAnchor, "awaiDriveEncryptedFileDeliveryGovernedRecords", objFile, "repositoryAnchor", "repositoryAnchorId"],
+  ["awaiDriveEncryptedFileDeliveryToCanonicalParent", extCanonicalParent, "awaiDriveEncryptedFileDeliveryDomainItems", objFile, "canonicalDomain", "canonicalTargetId"],
+];
+export const LINKS = links.map(([apiName, one, oneSideName, many, manySideName, foreignKey]) =>
+  fkLink({ apiName, one: one as ObjectType, oneSideName, many: many as ObjectType, manySideName, foreignKey }),
+);
 
-export const linkDeviceHostsEncryptedFile = defineLink({
-  apiName: "deviceHostsEncryptedFile",
-  one: {
-    object: objDeviceHost,
-    metadata: {
-      apiName: "encryptedFileRecords",
-      displayName: "encryptedFileRecords",
-      pluralDisplayName: "encryptedFileRecords",
-      visibility: "NORMAL",
+// ---- Actions ---------------------------------------------------------------
+
+const consentParams = {
+  containsPersonalData: reqBool(),
+  consentReceiptId: optStr(),
+  consentScope: optChoice(CONSENT_SCOPES),
+  actor: optChoice(ACTORS),
+};
+
+export const ACTIONS = [
+  createAction(objFile, {
+    apiName: "upload-file",
+    displayName: "Upload File",
+    description: "Adds a file to an active folder. The bytes must already be sealed in an EncryptedFileRecord.",
+    parameters: {
+      fileId: reqStr(), fileName: reqStr(), mimeType: reqStr(), sizeBytes: reqLong(), contentSha256: reqStr(),
+      folderId: reqStr(), sharedSpaceId: optStr(), ownerPersonId: reqStr(), encryptedRecordId: reqStr(), modifiedAt: reqTs(),
     },
-  },
-  toMany: {
-    object: objEncryptedFileRecord,
-    metadata: {
-      apiName: "deviceHosts",
-      displayName: "deviceHosts",
-      pluralDisplayName: "deviceHosts",
-      visibility: "NORMAL",
+  }),
+  modifyAction(objFile, {
+    apiName: "rename-file",
+    displayName: "Rename File",
+    description: "Renames an active file; the name must not be taken in its folder.",
+    parameters: { fileName: reqStr() },
+  }),
+  modifyAction(objFile, {
+    apiName: "move-file",
+    displayName: "Move File",
+    description: "Moves an active file into another active folder.",
+    parameters: { folderId: reqStr() },
+  }),
+  modifyAction(objFile, {
+    apiName: "star-file",
+    displayName: "Star or Unstar File",
+    description: "Stars or unstars a file.",
+    parameters: { isStarred: reqBool() },
+  }),
+  modifyAction(objFile, {
+    apiName: "view-file",
+    displayName: "Open File",
+    description: "Records that the user opened a file (feeds Recent).",
+    parameters: { lastViewedAt: reqTs() },
+  }),
+  modifyAction(objFile, {
+    apiName: "trash-file",
+    displayName: "Move File to Trash",
+    description: "Moves an active file to the trash.",
+    parameters: { lifecycleState: reqChoice(["trashed"]), trashedAt: optTs() },
+  }),
+  modifyAction(objFile, {
+    apiName: "restore-file",
+    displayName: "Restore File",
+    description: "Restores a trashed file into its folder, which must be active.",
+    parameters: { lifecycleState: reqChoice(["active"]) },
+  }),
+  deleteAction(objFile, {
+    apiName: "delete-file",
+    displayName: "Delete File Forever",
+    description: "Permanently deletes a file that is already in the trash.",
+  }),
+  createAction(objFolder, {
+    apiName: "create-folder",
+    displayName: "Create Folder",
+    description: "Creates a folder under an active parent, or a root folder.",
+    parameters: { folderId: reqStr(), folderName: reqStr(), parentFolderId: optStr(), sharedSpaceId: optStr(), ownerPersonId: reqStr() },
+  }),
+  modifyAction(objFolder, {
+    apiName: "rename-folder",
+    displayName: "Rename Folder",
+    description: "Renames an active folder.",
+    parameters: { folderName: reqStr() },
+  }),
+  modifyAction(objFolder, {
+    apiName: "trash-folder",
+    displayName: "Move Folder to Trash",
+    description: "Moves an active folder to the trash.",
+    parameters: { lifecycleState: reqChoice(["trashed"]), trashedAt: optTs() },
+  }),
+  modifyAction(objFolder, {
+    apiName: "restore-folder",
+    displayName: "Restore Folder",
+    description: "Restores a trashed folder.",
+    parameters: { lifecycleState: reqChoice(["active"]) },
+  }),
+  createAction(objSharedSpace, {
+    apiName: "create-shared-space",
+    displayName: "Create Shared Space",
+    description: "Creates a shared space.",
+    parameters: { sharedSpaceId: reqStr(), spaceName: reqStr() },
+  }),
+  createAction(objPermission, {
+    apiName: "share-file",
+    displayName: "Share File",
+    description: "Gives a renrakusaki Person, or anyone with the link, access to an active file. Requires a consent receipt (KOTOBA-164).",
+    parameters: {
+      permissionId: reqStr(), fileId: reqStr(), granteeKind: reqChoice(GRANTEE_KINDS), granteePersonId: optStr(),
+      role: reqChoice(PERMISSION_ROLES), grantedAt: reqTs(), ...consentParams,
     },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkTrustReceiptVerifiesDeviceHost = defineLink({
-  apiName: "trustReceiptVerifiesDeviceHost",
-  one: {
-    object: objTrustReceipt,
-    metadata: {
-      apiName: "deviceHosts",
-      displayName: "deviceHosts",
-      pluralDisplayName: "deviceHosts",
-      visibility: "NORMAL",
+  }),
+  createAction(objPermission, {
+    apiName: "share-folder",
+    displayName: "Share Folder",
+    description: "Gives a renrakusaki Person, or anyone with the link, access to an active folder. Requires a consent receipt (KOTOBA-164).",
+    parameters: {
+      permissionId: reqStr(), folderId: reqStr(), granteeKind: reqChoice(GRANTEE_KINDS), granteePersonId: optStr(),
+      role: reqChoice(PERMISSION_ROLES), grantedAt: reqTs(), ...consentParams,
     },
-  },
-  toMany: {
-    object: objDeviceHost,
-    metadata: {
-      apiName: "trustReceipts",
-      displayName: "trustReceipts",
-      pluralDisplayName: "trustReceipts",
-      visibility: "NORMAL",
+  }),
+  createAction(objPermission, {
+    apiName: "add-shared-space-member",
+    displayName: "Add Shared Space Member",
+    description: "Adds a renrakusaki Person to a shared space. Requires a consent receipt (KOTOBA-164).",
+    parameters: {
+      permissionId: reqStr(), sharedSpaceId: reqStr(), granteeKind: reqChoice(["person"]), granteePersonId: reqStr(),
+      role: reqChoice(SHARED_SPACE_ROLES), grantedAt: reqTs(), ...consentParams,
     },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDeliveryPipelineTargetsEncryptedFile = defineLink({
-  apiName: "deliveryPipelineTargetsEncryptedFile",
-  one: {
-    object: objDeliveryPipeline,
-    metadata: {
-      apiName: "encryptedFileRecords",
-      displayName: "encryptedFileRecords",
-      pluralDisplayName: "encryptedFileRecords",
-      visibility: "NORMAL",
+  }),
+  modifyAction(objPermission, {
+    apiName: "change-permission-role",
+    displayName: "Change Access",
+    description: "Changes the role of an active permission.",
+    parameters: { role: reqChoice(SHARED_SPACE_ROLES) },
+  }),
+  modifyAction(objPermission, {
+    apiName: "unshare",
+    displayName: "Remove Access",
+    description: "Revokes an active permission.",
+    parameters: { permissionState: reqChoice(["revoked"]), revokedAt: optTs() },
+  }),
+  createAction(objRevision, {
+    apiName: "upload-revision",
+    displayName: "Upload New Version",
+    description: "Saves a new version of an active file and makes it current (size, hash, sealed record and modified time follow it). Revision numbers increase by one.",
+    parameters: {
+      revisionId: reqStr(), fileId: reqStr(), revisionNumber: reqInt(), sizeBytes: reqLong(), contentSha256: reqStr(),
+      encryptedRecordId: reqStr(), authorPersonId: reqStr(), savedAt: reqTs(), keepForever: reqBool(),
     },
-  },
-  toMany: {
-    object: objEncryptedFileRecord,
-    metadata: {
-      apiName: "deliveryPipelines",
-      displayName: "deliveryPipelines",
-      pluralDisplayName: "deliveryPipelines",
-      visibility: "NORMAL",
+  }),
+  modifyAction(objFile, {
+    apiName: "restore-revision",
+    displayName: "Restore Version",
+    description: "Makes an earlier revision of the file current; size, hash and sealed record follow the revision.",
+    parameters: { currentRevisionId: reqStr() },
+  }),
+  createAction(objComment, {
+    apiName: "add-comment",
+    displayName: "Add Comment",
+    description: "Adds a comment to an active file.",
+    parameters: { commentId: reqStr(), fileId: reqStr(), authorPersonId: reqStr(), body: reqStr(), anchorRevisionId: optStr(), postedAt: reqTs() },
+  }),
+  modifyAction(objComment, {
+    apiName: "resolve-comment",
+    displayName: "Resolve Comment",
+    description: "Marks an open comment resolved.",
+    parameters: { commentState: reqChoice(["resolved"]), resolvedAt: optTs() },
+  }),
+  deleteAction(objComment, {
+    apiName: "delete-comment",
+    displayName: "Delete Comment",
+    description: "Deletes a comment.",
+  }),
+  createAction(objEncryptedFileRecord, {
+    apiName: "seal-encrypted-file",
+    displayName: "Seal Encrypted File",
+    description: "Records ciphertext sealed on an online device host.",
+    parameters: { encryptedRecordId: reqStr(), ciphertextSizeBytes: reqLong(), ciphertextSha256: reqStr(), deviceHostId: reqStr(), sealedAt: reqTs() },
+  }),
+  modifyAction(objEncryptedFileRecord, {
+    apiName: "revoke-encrypted-file",
+    displayName: "Revoke Encrypted File",
+    description: "Revokes a sealed record that no active file still uses.",
+    parameters: { sealState: reqChoice(["revoked"]), revokedAt: optTs() },
+  }),
+  createAction(objDeviceHost, {
+    apiName: "register-device-host",
+    displayName: "Register Device",
+    description: "Registers one of the user's devices.",
+    parameters: { deviceHostId: reqStr(), deviceName: reqStr(), platformType: reqChoice(PLATFORM_TYPES), registeredAt: reqTs(), attestationScore: reqDbl() },
+  }),
+  modifyAction(objDeviceHost, {
+    apiName: "set-device-online",
+    displayName: "Set Device Online State",
+    description: "Records whether a device is online.",
+    parameters: { isOnline: reqBool() },
+  }),
+  createAction(objSyncSnapshot, {
+    apiName: "capture-sync-snapshot",
+    displayName: "Capture Sync Snapshot",
+    description: "Records a snapshot of an online device's file tree.",
+    parameters: {
+      snapshotId: reqStr(), deviceHostId: reqStr(), snapshotDigest: reqStr(), capturedAt: reqTs(),
+      fileCount: reqInt(), totalSizeBytes: reqLong(), isComplete: reqBool(),
     },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkSyncSnapshotContainsEncryptedFile = defineLink({
-  apiName: "syncSnapshotContainsEncryptedFile",
-  one: {
-    object: objSyncSnapshot,
-    metadata: {
-      apiName: "encryptedFileRecords",
-      displayName: "encryptedFileRecords",
-      pluralDisplayName: "encryptedFileRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objEncryptedFileRecord,
-    metadata: {
-      apiName: "syncSnapshots",
-      displayName: "syncSnapshots",
-      pluralDisplayName: "syncSnapshots",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkBotProfileManagesDeliveryPipeline = defineLink({
-  apiName: "botProfileManagesDeliveryPipeline",
-  one: {
-    object: objBotProfile,
-    metadata: {
-      apiName: "deliveryPipelines",
-      displayName: "deliveryPipelines",
-      pluralDisplayName: "deliveryPipelines",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDeliveryPipeline,
-    metadata: {
-      apiName: "botProfiles",
-      displayName: "botProfiles",
-      pluralDisplayName: "botProfiles",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkToRepositoryAnchor = defineLink({
-  apiName: "awaiDriveEncryptedFileDeliveryToRepositoryAnchor",
-  one: {
-    object: extRepositoryAnchor as unknown as ObjectType,
-    metadata: {
-      apiName: "awaiDriveEncryptedFileDeliveryGovernedRecords",
-      displayName: "awaiDriveEncryptedFileDeliveryGovernedRecords",
-      pluralDisplayName: "awaiDriveEncryptedFileDeliveryGovernedRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objEncryptedFileRecord,
-    metadata: {
-      apiName: "repositoryAnchor",
-      displayName: "repositoryAnchor",
-      pluralDisplayName: "repositoryAnchor",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "repositoryAnchorId",
-});
-
-export const linkToCanonicalParent = defineLink({
-  apiName: "awaiDriveEncryptedFileDeliveryToCanonicalParent",
-  one: {
-    object: extCanonicalParent as unknown as ObjectType,
-    metadata: {
-      apiName: "awaiDriveEncryptedFileDeliveryDomainItems",
-      displayName: "awaiDriveEncryptedFileDeliveryDomainItems",
-      pluralDisplayName: "awaiDriveEncryptedFileDeliveryDomainItems",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objEncryptedFileRecord,
-    metadata: {
-      apiName: "canonicalDomain",
-      displayName: "canonicalDomain",
-      pluralDisplayName: "canonicalDomain",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "canonicalTargetId",
-});
-
-export const actionSealEncryptedFile = defineCreateObjectAction({
-  objectType: objEncryptedFileRecord,
-  apiName: "seal-encrypted-file",
-  displayName: "Seal Encrypted File",
-  description: "Seal a plaintext file into an encrypted artifact with a validation digest and mark it as non-revoked.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    fileName: reqStr(),
-    fileSizeBytes: reqInt(),
-    sealTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRevokeEncryptedFile = defineCreateObjectAction({
-  objectType: objEncryptedFileRecord,
-  apiName: "revoke-encrypted-file",
-  displayName: "Revoke Encrypted File",
-  description: "Cryptographically revoke an encrypted file record, preventing further delivery or access.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    fileName: reqStr(),
-    fileSizeBytes: reqInt(),
-    sealTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterDeviceHost = defineCreateObjectAction({
-  objectType: objDeviceHost,
-  apiName: "register-device-host",
-  displayName: "Register Device Host",
-  description: "Register a new device endpoint with hardware attestation and mark it as online.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    deviceName: reqStr(),
-    platformType: reqStr(),
-    registrationTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifyTrustReceipt = defineCreateObjectAction({
-  objectType: objTrustReceipt,
-  apiName: "verify-trust-receipt",
-  displayName: "Verify Trust Receipt",
-  description: "Cryptographically verify a trust receipt and confirm its validity against the issuing device host.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    receiptDigest: reqStr(),
-    issuedTimestamp: reqTs(),
-    expiryTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCaptureSyncSnapshot = defineCreateObjectAction({
-  objectType: objSyncSnapshot,
-  apiName: "capture-sync-snapshot",
-  displayName: "Capture Sync Snapshot",
-  description: "Capture a point-in-time WNFS tree snapshot for delta synchronization across device hosts.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    snapshotDigest: reqStr(),
-    capturedTimestamp: reqTs(),
-    fileCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionInitiateDelivery = defineCreateObjectAction({
-  objectType: objDeliveryPipeline,
-  apiName: "initiate-delivery",
-  displayName: "Initiate Delivery",
-  description: "Start a new delivery pipeline to transmit an encrypted file to a target device host.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    pipelineStatus: reqStr(),
-    initiatedTimestamp: reqTs(),
-    completedTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
+  }),
+];

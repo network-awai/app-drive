@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { EncryptedFileRecord } from './EncryptedFileRecord.js';
+import type { File } from './File.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,7 +19,7 @@ export namespace SekaiShushuDomain {
   export type PropertyKeys = 'canonicalCode' | 'domainId';
 
   export interface Links {
-    readonly awaiDriveEncryptedFileDeliveryDomainItems: EncryptedFileRecord.ObjectSet;
+    readonly awaiDriveEncryptedFileDeliveryDomainItems: File.ObjectSet;
   }
 
   export interface Props {
@@ -76,7 +76,7 @@ export interface SekaiShushuDomain extends $ObjectTypeDefinition {
     interfaceMap: {};
     inverseInterfaceMap: {};
     links: {
-      awaiDriveEncryptedFileDeliveryDomainItems: $ObjectMetadata.Link<EncryptedFileRecord, true>;
+      awaiDriveEncryptedFileDeliveryDomainItems: $ObjectMetadata.Link<File, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'domainId';
