@@ -8,9 +8,12 @@ export default defineConfig({
   base: "./",
   plugins: [react()],
   resolve: {
-    alias: { "@app/osdk": resolve(import.meta.dirname, "osdk/sdk/index.ts") },
+    alias: {
+      "@app/osdk": resolve(import.meta.dirname, "osdk/sdk/index.ts"),
+      "@awai/ui/react": resolve(import.meta.dirname, "vendor/awai-ui/react/index.js"),
+    },
     // osdk/ has its own install; the app and the runtime must share one client.
-    dedupe: ["@osdk/client", "@osdk/api"],
+    dedupe: ["react", "react-dom", "@osdk/client", "@osdk/api", "@osdk/react", "@osdk/react-components"],
   },
   build: {
     outDir: resolve(import.meta.dirname, process.env.AWAI_DIST_DIR ?? "tauri/dist"),

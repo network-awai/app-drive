@@ -1,6 +1,10 @@
+import "@osdk/react-components/styles.css";
+import "@awai/ui/style.css";
+import "../vendor/awai-ui/kotoba-client-consent.css";
 import "./ui/app.css";
 import "./ui/drive.css";
-import { App, HOZON_REASONS } from "./App";
+import { HOZON_REASONS } from "./App";
+import { DriveScreen } from "./DriveScreen";
 import { startApp } from "./osdk/startApp";
 
-void startApp("network.awai.hozon", App, HOZON_REASONS);
+void startApp("network.awai.hozon", DriveScreen, HOZON_REASONS);

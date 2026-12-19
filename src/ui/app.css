@@ -2,6 +2,7 @@
    Shared verbatim by app-hozon, app-fairu and app-shashin. */
 html, body { margin: 0; background: var(--awai-background); }
 #root { min-block-size: 100dvh; }
+.drive-state { padding: 24px; }
 .app { display: flex; flex-direction: column; min-block-size: 100dvh; padding-block-end: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .app-bar { position: sticky; inset-block-start: 0; z-index: 4; display: flex; align-items: center; gap: 8px; min-block-size: 64px; padding: 8px 12px 8px 20px; background: var(--awai-background); border-block-end: 1px solid var(--awai-border); }
 .app-bar__title { flex: 1; min-inline-size: 0; font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -17,7 +17,7 @@ const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("he
 
 await build({ configFile: resolve(app, "vite.config.ts"), logLevel: "warn", build: { outDir: out } });
 
-// app-hozon's artifact already carries Awai UI from its own platform pin.
+// Copy the @awai/ui React adapter and its stylesheet into the WebView bundle.
 const pinFile = resolve(app, "vendor/AWAI-UI-PINS.json");
 const pins = existsSync(pinFile) ? (JSON.parse(await readFile(pinFile, "utf8")) as { files: Record<string, string> }) : { files: {} };
 for (const [name, expected] of Object.entries(pins.files)) {

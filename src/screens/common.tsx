@@ -6,7 +6,7 @@ import { useOsdkObjects } from "@osdk/react";
 import { useCallback, useState } from "react";
 import { ME } from "../../osdk/fixtures.mts";
 import { sha256Bytes } from "../../osdk/sha256.mts";
-import { Button, ConsentStep, Dialog, Empty, Field, consentFor, formatBytes, formatDateTime, newId, nowIso, useAction, type ConsentReceipt } from "../ui/kit";
+import { Button, Dialog, Empty, Field, consentShare, formatBytes, formatDateTime, newId, nowIso, useAction, type ConsentReceipt } from "../ui/kit";
 
 export type FileObj = Osdk.Instance<File>;
 export type FolderObj = Osdk.Instance<Folder>;
@@ -221,20 +221,16 @@ export function ShareDialog({
   const [personId, setPersonId] = useState("");
   const [role, setRole] = useState(roles[0]);
   const [personal, setPersonal] = useState(true);
-  const [step, setStep] = useState<"who" | "consent">("who");
-  const decision = consentFor(actionApiName, kind, personal);
   const ready = kind === "link" || /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/.test(personId.trim());
   const choice: ShareChoice = { granteeKind: kind, ...(kind === "person" ? { granteePersonId: personId.trim() } : {}), role, containsPersonalData: personal };
-  if (step === "consent" && decision) {
-    return (
-      <ConsentStep
-        decision={decision}
-        what={`${what}を${kind === "link" ? "リンクを知っている人" : `連絡先 ${personId.trim()}`}と共有します（${ROLE_LABEL[role]}）。`}
-        onAgree={(receipt) => onShare(choice, receipt)}
-        onClose={onClose}
-      />
-    );
-  }
+  const [busy, setBusy] = useState(false);
+  const begin = async () => {
+    setBusy(true);
+    const receipt: ConsentReceipt = { consentReceiptId: newId("consent"), consentScope: kind === "link" || personal ? "owner" : "confirm", actor: "user" };
+    const ok = await consentShare({ actionApiName, choice }, () => onShare(choice, receipt));
+    setBusy(false);
+    if (ok) onClose();
+  };
   return (
     <Dialog
       title={title}
@@ -242,7 +238,7 @@ export function ShareDialog({
       footer={
         <>
           <Button kind="text" onClick={onClose}>キャンセル</Button>
-          <Button kind="primary" disabled={!ready} onClick={() => setStep("consent")}>次へ</Button>
+          <Button kind="primary" disabled={!ready || busy} aria-busy={busy} onClick={() => void begin()}>共有する</Button>
         </>
       }
     >

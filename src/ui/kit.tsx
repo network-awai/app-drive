@@ -4,6 +4,8 @@
 // Shared verbatim by app-hozon, app-fairu and app-shashin.
 import type { ActionDefinition } from "@osdk/client";
 import { useOsdkAction } from "@osdk/react";
+import { SkeletonBar } from "@osdk/react-components/primitives";
+import { Button as AwaiButton, Card as AwaiCard, Field as AwaiField, Heading as AwaiHeading, Navigation as AwaiNavigation, Status as AwaiStatus, Stack as AwaiStack } from "@awai/ui/react";
 import {
   createContext,
   useCallback,
@@ -15,9 +17,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { evaluateConsentScope, type ConsentDecision } from "../../osdk/consent.mts";
-import { ACTION_BINDINGS } from "../../osdk/constants.mts";
-import type { ActionRule } from "../../osdk/rules.mts";
+import { shareThroughCanonicalConsent, unshareThroughCanonicalConsent } from "../consent";
 import { AWAI_APPS, type AwaiAppName, type AwaiHost, type ObjectRef } from "../osdk/awaiHost";
 
 // ---------- formatting ----------
@@ -137,6 +137,11 @@ export function useAction<Q extends ActionDefinition<any>>(def: Q) {
   const run = useCallback(
     async (params: Record<string, unknown>, done?: string): Promise<boolean> => {
       try {
+        const validation = await action.validateAction(params as never);
+        if (!validation || (validation as { result?: string }).result !== "VALID") {
+          notify(toJapanese(reasonOf({ validation }), reasons), "error");
+          return false;
+        }
         await action.applyAction(params as never);
         if (done) notify(done);
         return true;
@@ -196,36 +201,14 @@ export function AppBar({ title, onBack, actions }: { title: string; onBack?: () 
           <span aria-hidden="true">←</span>
         </button>
       ) : null}
-      <h1 className="awai-heading app-bar__title">{title}</h1>
+      <AwaiHeading level={1} className="app-bar__title">{title}</AwaiHeading>
       <div className="app-bar__actions">{actions}</div>
     </header>
   );
 }
 
 export function BottomNav<K extends string>({ tabs, current, onSelect, label }: { tabs: readonly Tab<K>[]; current: K; onSelect: (k: K) => void; label: string }) {
-  return (
-    <nav className="awai-navigation" aria-label={label}>
-      <ul>
-        {tabs.map((t) => (
-          <li key={t.key}>
-            <a
-              href={`#${t.key}`}
-              aria-current={t.key === current ? "page" : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                onSelect(t.key);
-              }}
-            >
-              <span className="awai-nav-indicator" aria-hidden="true">
-                {t.icon}
-              </span>
-              <span>{t.label}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
+  return <div onClickCapture={(event) => { const anchor = (event.target as HTMLElement).closest("a"); const key = anchor?.getAttribute("href")?.slice(1) as K | undefined; if (key) { event.preventDefault(); onSelect(key); } }}><AwaiNavigation label={label} current={current} items={tabs.map((t) => ({ id: t.key, label: t.label, href: `#${t.key}`, iconSrc: undefined }))} /></div>;
 }
 
 export function Button({
@@ -234,23 +217,15 @@ export function Button({
   children,
   ...rest
 }: { kind?: "primary" | "tonal" | "text"; destructive?: boolean; children: ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button type="button" className={`awai-button awai-button--${kind}`} data-destructive={destructive ? "true" : undefined} {...rest}>
-      {children}
-    </button>
-  );
+  return <AwaiButton variant={kind} destructive={destructive} {...rest}>{children}</AwaiButton>;
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="awai-muted empty">{children}</p>;
+  return <AwaiStatus className="awai-muted empty">{children}</AwaiStatus>;
 }
 
 export function Loading({ what }: { what: string }) {
-  return (
-    <p className="awai-muted" role="status">
-      {what}を読み込んでいます…
-    </p>
-  );
+  return <AwaiStack className="drive-loading"><AwaiStatus>{`${what}を読み込んでいます。`}</AwaiStatus><SkeletonBar width="72%" height={16} /></AwaiStack>;
 }
 
 export function Chip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
@@ -297,13 +272,7 @@ export function Dialog({ title, onClose, children, footer }: { title: string; on
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
   const id = useId();
-  return (
-    <div className="awai-field">
-      <label htmlFor={id}>{label}</label>
-      {children(id)}
-      {hint ? <p className="awai-muted awai-caption">{hint}</p> : null}
-    </div>
-  );
+  return <AwaiField id={id} label={label} hint={hint}>{children(id)}</AwaiField>;
 }
 
 /** Asks for one line of text (new name, folder name, …). */
@@ -410,94 +379,25 @@ export function Confirm({
   );
 }
 
-// ---------- KOTOBA-164 consent step ----------
-
 export interface ConsentReceipt {
   readonly consentReceiptId: string;
   readonly consentScope: "confirm" | "owner";
   readonly actor: "user";
 }
 
-/** The consent scope an external-transmission action needs, from the ontology rule (KOTOBA-164). */
-export function consentFor(actionApiName: string, audience: string, containsPersonalData?: boolean): ConsentDecision | undefined {
-  const rule = (ACTION_BINDINGS as Readonly<Record<string, ActionRule>>)[actionApiName];
-  if (!rule?.consent) return undefined;
-  const impactScope = rule.consent.impact[audience];
-  if (!impactScope) return undefined;
-  return evaluateConsentScope({
-    reversible: rule.consent.reversible,
-    impactScope,
-    externalTransmission: impactScope === "named-recipients" || impactScope === "public",
-    personalData: rule.consent.personalData === "fromParam" ? containsPersonalData !== false : rule.consent.personalData,
-  });
+/** The canonical runtime broker owns the dialog and arms the approved action. */
+export async function consentShare(payload: Record<string, unknown>, onApprove: () => Promise<unknown>): Promise<boolean> {
+  try {
+    return await shareThroughCanonicalConsent(payload, onApprove);
+  } catch {
+    return false;
+  }
 }
 
-const REASON_JA: Readonly<Record<string, string>> = {
-  "anyone with the link can read it": "リンクを知っている人なら誰でも見られます",
-  "cannot be taken back": "送ったあとで取り消せません",
-  "carries personal data": "個人に関わる情報が含まれます",
-  "reversible transmission to named recipients": "指定した相手にだけ送ります。あとで共有をやめられます",
-};
-
-/**
- * The consent step before anything leaves the device. It explains why the
- * step is needed and, on agreement, issues a receipt the action carries.
- * Sending itself stays off until the device allows outside connections
- * (Green-Cross): the action records the share on this device.
- */
-export function ConsentStep({
-  decision,
-  what,
-  onAgree,
-  onClose,
-}: {
-  decision: ConsentDecision;
-  what: string;
-  onAgree: (receipt: ConsentReceipt) => Promise<boolean> | boolean;
-  onClose: () => void;
-}) {
-  const [checked, setChecked] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const owner = decision.scope === "owner";
-  return (
-    <Dialog
-      title="送る前の確認"
-      onClose={onClose}
-      footer={
-        <>
-          <Button kind="text" onClick={onClose}>
-            やめる
-          </Button>
-          <Button
-            kind="primary"
-            disabled={!checked || busy}
-            aria-busy={busy}
-            onClick={async () => {
-              setBusy(true);
-              const ok = await onAgree({ consentReceiptId: newId("consent"), consentScope: owner ? "owner" : "confirm", actor: "user" });
-              setBusy(false);
-              if (ok) onClose();
-            }}
-          >
-            同意して共有する
-          </Button>
-        </>
-      }
-    >
-      <p>{what}</p>
-      <ul className="consent-reasons">
-        {decision.reasons.map((r) => (
-          <li key={r}>{REASON_JA[r] ?? r}</li>
-        ))}
-      </ul>
-      <p className="awai-muted awai-caption">
-        共有の内容はこの端末に記録します。端末の外への送信は、外部への接続が許可されたときにだけ行われます。
-        {owner ? "この共有は持ち主本人の同意が必要で、エージェントが代わりに同意することはできません。" : ""}
-      </p>
-      <label className="consent-check">
-        <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-        <span>{owner ? "持ち主として内容を確認し、共有に同意します" : "内容を確認し、共有に同意します"}</span>
-      </label>
-    </Dialog>
-  );
+export async function consentUnshare(payload: Record<string, unknown>, onApprove: () => Promise<unknown>): Promise<boolean> {
+  try {
+    return await unshareThroughCanonicalConsent(payload, onApprove);
+  } catch {
+    return false;
+  }
 }
