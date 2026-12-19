@@ -2,7 +2,7 @@
 // and open the person in the contacts app (renrakusaki) through the host.
 import { changePermissionRole, Permission, unshare } from "@app/osdk";
 import { useOsdkObjects } from "@osdk/react";
-import { Empty, nowIso, useAction, useOpenInApp } from "../ui/kit";
+import { Empty, consentUnshare, nowIso, useAction, useOpenInApp } from "../ui/kit";
 import { ROLE_LABEL } from "./common";
 
 export function PermissionList({ where, roles, empty }: { where: { fileId?: string; folderId?: string; sharedSpaceId?: string }; roles: readonly string[]; empty: string }) {
@@ -38,7 +38,7 @@ export function PermissionList({ where, roles, empty }: { where: { fileId?: stri
                   <option key={r} value={r}>{ROLE_LABEL[r]}</option>
                 ))}
               </select>
-              <button type="button" className="small-button" onClick={() => stop.run({ objectToModifyParameter: p.permissionId, permissionState: "revoked", revokedAt: nowIso() }, "共有をやめました")}>
+              <button type="button" className="small-button" onClick={() => void consentUnshare({ permissionId: p.permissionId }, () => stop.run({ objectToModifyParameter: p.permissionId, permissionState: "revoked", revokedAt: nowIso() }, "共有をやめました"))}>
                 共有をやめる
               </button>
             </span>

@@ -2,7 +2,9 @@
 // @osdk/client -> @osdk/react provider -> the app's screens.
 // Shared verbatim by app-hozon, app-fairu and app-shashin.
 import { OsdkProvider } from "@osdk/react";
-import { StrictMode, type ComponentType } from "react";
+import { OsdkThemeProvider } from "@osdk/react-components/experimental/theme";
+import { bind_native } from "@awai/ui/react";
+import { StrictMode, useEffect, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
 import metadata from "../../osdk/ontology-metadata.json";
 import { AppProvider } from "../ui/kit";
@@ -12,6 +14,13 @@ import { LocalOntologyEngine, type OntologyMetadataJson } from "./localOntologyE
 export interface RootProps {
   readonly engine: LocalOntologyEngine;
   readonly initialOpen: ObjectRef | null;
+  readonly host?: import("./awaiHost").AwaiHost;
+  readonly reasons?: ReadonlyArray<readonly [RegExp, string]>;
+}
+
+function BoundRoot({ Root, ...props }: RootProps & { Root: ComponentType<RootProps> }) {
+  useEffect(() => bind_native(document.documentElement), []);
+  return <OsdkThemeProvider defaultTheme="system"><OsdkProvider client={props.engine.createClient()}><AppProvider host={props.host ?? null} reasons={props.reasons}><Root engine={props.engine} initialOpen={props.initialOpen} /></AppProvider></OsdkProvider></OsdkThemeProvider>;
 }
 
 export async function startApp(appId: string, Root: ComponentType<RootProps>, reasons: ReadonlyArray<readonly [RegExp, string]> = []) {
@@ -30,11 +39,7 @@ export async function startApp(appId: string, Root: ComponentType<RootProps>, re
   const initialOpen = await host.pendingOpen();
   createRoot(el).render(
     <StrictMode>
-      <OsdkProvider client={engine.createClient()}>
-        <AppProvider host={host} reasons={reasons}>
-          <Root engine={engine} initialOpen={initialOpen} />
-        </AppProvider>
-      </OsdkProvider>
+      <BoundRoot engine={engine} initialOpen={initialOpen} host={host} reasons={reasons} Root={Root} />
     </StrictMode>,
   );
 }

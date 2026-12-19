@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { ACTION_BINDINGS } from "../../osdk/constants.mts";
 import { QUERIES } from "../../osdk/domain.mts";
 import { App, HOZON_REASONS } from "../../src/App";
@@ -24,6 +24,11 @@ const dialog = () => screen.getByRole("dialog");
 const closed = () => waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 const tab = (name: string) => within(screen.getByRole("navigation", { name: "Awai Drive" })).getByRole("link", { name: new RegExp(`${name}$`) });
 const files = () => screen.getByRole("list", { name: "ファイル" });
+
+afterEach(() => {
+  cleanup();
+  document.querySelectorAll(".kotoba-client-consent").forEach((node) => node.remove());
+});
 
 describe("ホーム", () => {
   it("lists recent files and searches by name and type", async () => {
@@ -75,13 +80,13 @@ describe("マイドライブ", () => {
 
     await user.click(screen.getByRole("button", { name: "共有" }));
     await user.click(within(dialog()).getByLabelText("リンクを知っている人"));
-    await user.click(within(dialog()).getByRole("button", { name: "次へ" }));
-    expect(within(dialog()).getByRole("heading", { name: "送る前の確認" })).toBeInTheDocument();
-    expect(within(dialog()).getByText("リンクを知っている人なら誰でも見られます")).toBeInTheDocument();
-    const agree = within(dialog()).getByRole("button", { name: "同意して共有する" });
-    expect(agree).toBeDisabled();
-    await user.click(within(dialog()).getByLabelText(/共有に同意します/));
-    await user.click(agree);
+    await user.click(within(dialog()).getByRole("button", { name: "共有する" }));
+    const consent = await screen.findByRole("dialog", { name: "外部への送信の確認" });
+    expect(within(consent).getByText(/共有するファイルまたはフォルダの権限/)).toBeInTheDocument();
+    const agree = within(consent).getByRole("button", { name: "許可する" });
+    await waitFor(() => expect(agree).not.toBeDisabled(), { timeout: 2000 });
+    agree.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true, composed: true }));
+    agree.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true }));
     await screen.findByText("共有しました");
     await closed();
 
@@ -111,9 +116,12 @@ describe("マイドライブ", () => {
     expect(within(dialog()).queryByLabelText("リンクを知っている人")).not.toBeInTheDocument();
     await user.type(within(dialog()).getByLabelText("連絡先の ID"), "person-synthetic-a");
     await user.selectOptions(within(dialog()).getByLabelText("権限"), "manager");
-    await user.click(within(dialog()).getByRole("button", { name: "次へ" }));
-    await user.click(within(dialog()).getByLabelText(/共有に同意します/));
-    await user.click(within(dialog()).getByRole("button", { name: "同意して共有する" }));
+    await user.click(within(dialog()).getByRole("button", { name: "共有する" }));
+    const consent = await screen.findByRole("dialog", { name: "外部への送信の確認" });
+    const agree = within(consent).getByRole("button", { name: "許可する" });
+    await waitFor(() => expect(agree).not.toBeDisabled(), { timeout: 2000 });
+    agree.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true, composed: true }));
+    agree.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true }));
     await screen.findByText("メンバーを追加しました");
     const members = await screen.findByRole("list", { name: "共有している相手" });
     expect(within(members).getByText("person-synthetic-a")).toBeInTheDocument();
@@ -172,10 +180,13 @@ describe("ファイルの詳細", () => {
     await user.click(screen.getByRole("button", { name: "共有" }));
     await user.type(within(dialog()).getByLabelText("連絡先の ID"), "person-synthetic-a");
     await user.click(within(dialog()).getByLabelText("個人に関わる情報を含む"));
-    await user.click(within(dialog()).getByRole("button", { name: "次へ" }));
-    expect(within(dialog()).getByText(/指定した相手にだけ送ります/)).toBeInTheDocument();
-    await user.click(within(dialog()).getByLabelText(/共有に同意します/));
-    await user.click(within(dialog()).getByRole("button", { name: "同意して共有する" }));
+    await user.click(within(dialog()).getByRole("button", { name: "共有する" }));
+    const consent = await screen.findByRole("dialog", { name: "外部への送信の確認" });
+    expect(within(consent).getByText(/共有するファイルまたはフォルダの権限/)).toBeInTheDocument();
+    const agree = within(consent).getByRole("button", { name: "許可する" });
+    await waitFor(() => expect(agree).not.toBeDisabled(), { timeout: 2000 });
+    agree.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true, composed: true }));
+    agree.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true }));
     await screen.findByText("共有しました");
     const receipt = h.engine.receipts().find((r) => r.actionApiName === "share-file");
     expect(receipt).toBeDefined();
@@ -184,14 +195,22 @@ describe("ファイルの詳細", () => {
     // A second share with the same person is refused in everyday words.
     await user.click(screen.getByRole("button", { name: "共有" }));
     await user.type(within(dialog()).getByLabelText("連絡先の ID"), "person-synthetic-a");
-    await user.click(within(dialog()).getByRole("button", { name: "次へ" }));
-    await user.click(within(dialog()).getByLabelText(/共有に同意します/));
-    await user.click(within(dialog()).getByRole("button", { name: "同意して共有する" }));
+    await user.click(within(dialog()).getByRole("button", { name: "共有する" }));
+    const secondConsent = await screen.findByRole("dialog", { name: "外部への送信の確認" });
+    const secondAgree = within(secondConsent).getByRole("button", { name: "許可する" });
+    await waitFor(() => expect(secondAgree).not.toBeDisabled(), { timeout: 2000 });
+    secondAgree.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true, composed: true }));
+    secondAgree.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true }));
     expect(await screen.findByText("その相手にはすでに共有しています。")).toBeInTheDocument();
-    await user.click(within(dialog()).getByRole("button", { name: "やめる" }));
+    await user.click(within(dialog()).getByRole("button", { name: "キャンセル" }));
 
     const bob = within(access).getByText("person-synthetic-b").closest("li")!;
     await user.click(within(bob as HTMLElement).getByRole("button", { name: "共有をやめる" }));
+    const unshareConsent = await screen.findByRole("dialog", { name: "外部への送信の確認" });
+    const allowUnshare = within(unshareConsent).getByRole("button", { name: "許可する" });
+    await waitFor(() => expect(allowUnshare).not.toBeDisabled(), { timeout: 2000 });
+    allowUnshare.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true, composed: true }));
+    allowUnshare.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true }));
     await waitFor(() => expect(within(access).queryByText("person-synthetic-b")).not.toBeInTheDocument());
     done();
   });
